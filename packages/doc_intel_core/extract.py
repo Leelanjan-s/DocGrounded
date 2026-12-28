@@ -52,7 +52,7 @@ def extract_fields_offline(
 
         if name in ("invoice_number", "po_number", "receipt_number", "contract_id"):
             m = re.search(
-                r"\b(?:invoice|po|receipt|contract)\s*(?:number|no|id|#)?\s*[:=-]?\s*([A-Za-z0-9-]+)",
+                r"\b(?:invoice|po|receipt|contract)\s*(?:number|no|id|#)\s*[:=-]?\s*([A-Za-z0-9-]+)",
                 text,
                 re.IGNORECASE,
             )
