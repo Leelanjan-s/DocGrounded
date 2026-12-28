@@ -6,7 +6,6 @@ from app.models.models import DocumentType, User
 from loguru import logger
 from sqlalchemy import select
 
-
 COMMUNITY_DOCUMENT_TYPES = [
     {
         "name": "Invoice",

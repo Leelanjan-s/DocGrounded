@@ -5,6 +5,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
+from app.api.rate_limit import RateLimiter
+from app.core.config import settings
 from app.core.security import (
     blacklist_token,
     create_access_token,
@@ -17,9 +19,14 @@ from app.models.models import AuditLog, User
 from app.schemas.schemas import Token, TokenRefreshRequest, UserLogin, UserOut
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+login_rate_limiter = RateLimiter(max_requests=settings.RATE_LIMIT_LOGIN_PER_MIN)
 
 
-@router.post("/login", response_model=Token)
+@router.post(
+    "/login",
+    response_model=Token,
+    dependencies=[Depends(login_rate_limiter)],
+)
 async def login(
     response: Response, login_data: UserLogin, db: AsyncSession = Depends(get_db)
 ):

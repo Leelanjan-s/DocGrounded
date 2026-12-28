@@ -269,7 +269,7 @@ def test_retrieval_failure_routes_to_human_review():
     store = _make_store()
     doc_id = uuid.uuid4()
     wf_id = uuid.uuid4()
-    org_id = uuid.UUID("11111111-1111-1111-1111-111111111111")
+    uuid.UUID("11111111-1111-1111-1111-111111111111")
     user_id = uuid.UUID("77777777-7777-7777-7777-777777777777")
 
     async def _run():
@@ -431,6 +431,15 @@ def test_full_rag_pipeline_and_api_access_control():
             patch(
                 "app.agents.nodes.storage.download_file_bytes",
                 return_value=sample_bytes,
+            ),
+            patch(
+                "app.agents.nodes.extract_text_from_bytes",
+                return_value={
+                    "text": sample_bytes.decode("utf-8"),
+                    "pages": [{"page": 1, "text": sample_bytes.decode("utf-8"), "method": "pypdf"}],
+                    "ocr_quality": 1.0,
+                    "engine": "pypdf",
+                },
             ),
         ):
             final_state = await workflow_graph.ainvoke(initial_state)

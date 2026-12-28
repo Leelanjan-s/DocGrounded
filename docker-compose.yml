@@ -1,13 +1,11 @@
-version: '3.8'
-
 services:
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: doc_intel_db
+    container_name: docgrounded_db
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: ai_docs
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: docgrounded
     ports:
       - "5432:5432"
     volumes:
@@ -20,7 +18,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: doc_intel_redis
+    container_name: docgrounded_redis
     ports:
       - "6379:6379"
     volumes:
@@ -31,59 +29,44 @@ services:
       timeout: 5s
       retries: 5
 
-  minio:
-    image: minio/minio:RELEASE.2024-01-28T22-41-13Z
-    container_name: doc_intel_minio
-    environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
-    command: server /data --console-address ":9001"
+  seaweedfs:
+    image: chrislusf/seaweedfs:3.80
+    container_name: docgrounded_s3
+    profiles: ["s3"]
+    command: "server -s3 -s3.port=8333"
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "8333:8333"
     volumes:
-      - minio_data:/data
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+      - seaweedfs_data:/data
 
   app:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: doc_intel_api
+    container_name: docgrounded_api
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
-      minio:
-        condition: service_healthy
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/ai_docs
+      - DATABASE_URL=postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/docgrounded
       - REDIS_URL=redis://redis:6379/0
-      - MINIO_ENDPOINT=minio:9000
-      - MINIO_ACCESS_KEY=minioadmin
-      - MINIO_SECRET_KEY=minioadmin
-      - MINIO_SECURE=False
-      - MINIO_BUCKET=documents
-      - EMBEDDING_MODEL=all-MiniLM-L6-v2
-      - RAG_CHUNK_SIZE=200
-      - RAG_CHUNK_OVERLAP=40
-      - RAG_TOP_K=3
+      - USE_LOCAL_STORAGE=${USE_LOCAL_STORAGE:-true}
+      - S3_ENDPOINT=seaweedfs:8333
+      - S3_BUCKET=documents
       - SECRET_KEY=${SECRET_KEY:?SECRET_KEY must be set in .env}
-      - OPENAI_API_KEY=${OPENAI_API_KEY:-mock-key}
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-mock-key}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - PREFERRED_LLM_PROVIDER=${PREFERRED_LLM_PROVIDER:-openai}
     volumes:
       - ./backend:/app
-    restart: always
+      - ./packages:/packages
+    restart: unless-stopped
 
 volumes:
   postgres_data:
   redis_data:
-  minio_data:
+  seaweedfs_data:
