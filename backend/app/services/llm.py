@@ -5,7 +5,6 @@ from typing import Any, Dict, Optional, Tuple
 
 from anthropic import AsyncAnthropic
 from app.core.config import settings
-from loguru import logger
 from openai import AsyncOpenAI
 
 COMMUNITY_TYPES = ("Invoice", "Receipt", "Purchase Order", "Contract", "Resume")

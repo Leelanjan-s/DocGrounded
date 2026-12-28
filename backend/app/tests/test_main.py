@@ -80,7 +80,7 @@ def test_document_upload_authorized(mock_upload):
     response = client.post(
         "/documents/upload",
         headers=headers,
-        files={"file": ("invoice.pdf", b"dummy PDF bytes", "application/pdf")},
+        files={"file": ("invoice.pdf", b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\n", "application/pdf")},
         data={"doc_type_id": "11111111-1111-1111-1111-111111111111"},
     )
     assert response.status_code == 201
@@ -100,6 +100,7 @@ def test_export_json_and_csv():
     """Test exporting extracted document data as JSON and CSV."""
     import asyncio
     import uuid
+
     import app.db.database as db_module
     from app.models.models import Document, ExtractedData
 
@@ -151,6 +152,7 @@ def test_unsupported_doc_type_returns_other_and_review_needed():
     """Unsupported document types must classify as 'other' and route to 'review_needed'."""
     import asyncio
     import uuid
+
     import app.db.database as db_module
     from app.models.models import Document, WorkflowRun
     from app.tests.test_rag import _make_store
@@ -197,7 +199,16 @@ def test_unsupported_doc_type_returns_other_and_review_needed():
             patch("app.agents.nodes.rag_service", store),
             patch(
                 "app.agents.nodes.storage.download_file_bytes",
-                return_value=b"METROPOLITAN CLINIC\nPatient Report\nDiagnosis: Mild Influenza",
+                return_value=b"%PDF-1.4\n...",
+            ),
+            patch(
+                "app.agents.nodes.extract_text_from_bytes",
+                return_value={
+                    "text": "METROPOLITAN CLINIC\nPatient Report\nDiagnosis: Mild Influenza",
+                    "pages": [{"page": 1, "text": "METROPOLITAN CLINIC\nPatient Report", "method": "pypdf"}],
+                    "ocr_quality": 1.0,
+                    "engine": "pypdf",
+                },
             ),
         ):
             return await workflow_graph.ainvoke(state)

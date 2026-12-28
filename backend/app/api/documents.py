@@ -21,6 +21,8 @@ from sqlalchemy import asc, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
+from app.api.rate_limit import RateLimiter
+from app.core.config import settings
 from app.db.database import get_db
 from app.models.models import (
     AuditLog,
@@ -41,6 +43,7 @@ from app.utils.s3 import storage
 from app.workflows.orchestrator import orchestrator
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
+upload_rate_limiter = RateLimiter(max_requests=settings.RATE_LIMIT_UPLOAD_PER_MIN)
 
 ALLOWED_EXTENSIONS = {
     "application/pdf": "pdf",
@@ -48,6 +51,19 @@ ALLOWED_EXTENSIONS = {
     "image/jpeg": "jpg",
     "image/tiff": "tiff",
 }
+
+
+def _detect_real_mime(data: bytes) -> Optional[str]:
+    """Verify file magic bytes rather than trusting client-supplied Content-Type."""
+    if data.startswith(b"%PDF-"):
+        return "application/pdf"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data.startswith((b"II*\x00", b"MM\x00*")):
+        return "image/tiff"
+    return None
 
 
 def _utcnow() -> datetime:
@@ -71,6 +87,7 @@ async def _get_owned_document(
     "/upload",
     response_model=DocumentUploadResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(upload_rate_limiter)],
 )
 async def upload_document(
     background_tasks: BackgroundTasks,
@@ -80,7 +97,7 @@ async def upload_document(
     current_user: User = Depends(get_current_user),
 ):
     """Upload a document to storage and initiate processing agents asynchronously."""
-    max_size = 10 * 1024 * 1024  # 10MB
+    max_size = settings.MAX_UPLOAD_BYTES
     file_bytes = await file.read()
     file_size = len(file_bytes)
 
@@ -96,18 +113,21 @@ async def upload_document(
             detail="File size exceeds the 10MB limit.",
         )
 
-    if file.content_type not in ALLOWED_EXTENSIONS:
+    real_mime = _detect_real_mime(file_bytes)
+    if real_mime is None or (
+        file.content_type and file.content_type not in ALLOWED_EXTENSIONS
+    ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Unsupported file format: {file.content_type}. Allowed: PDF, PNG, JPG, TIFF",
+            detail="Unsupported or invalid file content. Allowed: PDF, PNG, JPG, TIFF",
         )
 
     doc_uuid = uuid.uuid4()
-    extension = ALLOWED_EXTENSIONS[file.content_type]
+    extension = ALLOWED_EXTENSIONS[real_mime]
     storage_path = f"raw/{current_user.id}/{doc_uuid}.{extension}"
 
     try:
-        await storage.upload_file_bytes(storage_path, file_bytes, file.content_type)
+        await storage.upload_file_bytes(storage_path, file_bytes, real_mime)
     except Exception as e:
         logger.error(f"Storage upload failed: {e}")
         raise HTTPException(
@@ -131,7 +151,7 @@ async def upload_document(
         storage_path=storage_path,
         status="uploaded",
         file_size=file_size,
-        mime_type=file.content_type,
+        mime_type=real_mime,
         created_at=_utcnow(),
     )
     db.add(doc)

@@ -15,22 +15,18 @@ from app.utils.s3 import storage
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Handles startup and shutdown lifecycles."""
+    """Handle startup and shutdown lifecycles."""
     logger.info("Initializing system services on startup...")
-
-    # 1. Initialize Postgres Database tables
     try:
         await init_db()
         logger.info("Database initialized successfully.")
     except Exception as e:
         logger.critical(f"Failed to initialize database: {e}")
 
-    # 2. Initialize MinIO S3 bucket
     try:
         storage.ensure_bucket_exists()
-        logger.info("MinIO bucket check completed.")
     except Exception as e:
-        logger.critical(f"Failed to check/create MinIO bucket: {e}")
+        logger.critical(f"Failed to initialize storage: {e}")
 
     yield
     logger.info("Shutting down system services...")
@@ -38,27 +34,24 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.APP_NAME,
-    description="Production-Grade Applied AI Document Extraction Platform",
-    version="1.0.0",
+    description="Open-source self-hosted OCR and structured document extraction",
+    version="0.1.0",
     lifespan=lifespan,
 )
 
-# CORS Middleware config
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "*"],
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
-# Custom request body size limit checker middleware (15MB limit)
 @app.middleware("http")
 async def limit_request_size(request: Request, call_next):
-    max_size = 15 * 1024 * 1024  # 15MB
+    max_size = 15 * 1024 * 1024
     content_length = request.headers.get("content-length")
-
     if content_length and int(content_length) > max_size:
         return JSONResponse(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
@@ -67,7 +60,6 @@ async def limit_request_size(request: Request, call_next):
     return await call_next(request)
 
 
-# Execution latency logging middleware
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     start_time = time.time()
@@ -79,7 +71,6 @@ async def log_requests(request: Request, call_next):
     return response
 
 
-# Register API Routers
 app.include_router(auth.router)
 app.include_router(documents.router)
 app.include_router(metrics.router)
@@ -87,49 +78,40 @@ app.include_router(metrics.router)
 
 @app.get("/health", tags=["Health Check"])
 async def health_check():
-    """Verify connectivity of PostgreSQL database, Redis queue, and MinIO storage."""
+    """Verify connectivity of database, Redis, and storage."""
     db_healthy = True
-    minio_healthy = True
+    storage_healthy = True
     redis_healthy = True
 
-    # 1. Check MinIO
-    if storage.use_local:
-        minio_healthy = True
-    else:
+    if not storage.use_local and storage.s3_client is not None:
         try:
             storage.s3_client.list_buckets()
         except Exception as e:
-            logger.error(f"Health check failed for MinIO: {e}")
-            minio_healthy = False
+            logger.error(f"Health check failed for S3 storage: {e}")
+            storage_healthy = False
 
-    # 2. Check Redis
     try:
         r_client = redis.from_url(settings.REDIS_URL, socket_timeout=0.2)
         r_client.ping()
-    except Exception as e:
-        logger.error(f"Health check failed for Redis: {e}")
+    except Exception:
         redis_healthy = False
 
-    # Note: DB async execution check can be omitted for simple routing or checked if needed
-
     overall_status = (
-        "healthy" if db_healthy and minio_healthy and redis_healthy else "degraded"
+        "healthy" if db_healthy and storage_healthy and redis_healthy else "degraded"
     )
-    # Return 200 OK if both Postgres and MinIO (or its local storage fallback) are healthy
     status_code = (
         status.HTTP_200_OK
-        if db_healthy and minio_healthy
+        if db_healthy and storage_healthy
         else status.HTTP_503_SERVICE_UNAVAILABLE
     )
-
     return JSONResponse(
         status_code=status_code,
         content={
             "status": overall_status,
             "components": {
-                "postgres": "healthy" if db_healthy else "unhealthy",
-                "redis": "healthy" if redis_healthy else "unhealthy",
-                "minio": "healthy" if minio_healthy else "unhealthy",
+                "database": "up" if db_healthy else "down",
+                "storage": "up" if storage_healthy else "down",
+                "redis": "up" if redis_healthy else "down",
             },
         },
     )

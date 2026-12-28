@@ -17,16 +17,18 @@ alembic
 redis
 
 # Security
-python-jose[cryptography]
-passlib[bcrypt]
+PyJWT
+pwdlib[argon2]
 
-# AI / Agents
+# AI / Agents / Document Core
 langgraph
 langchain-core
 langchain-openai
 langchain-anthropic
 pytesseract
 pypdf
+pypdfium2
+pillow
 
 # Storage
 boto3

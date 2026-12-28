@@ -1,11 +1,11 @@
 import os
 import sys
+from typing import List, Optional
 
 from loguru import logger
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Configure Loguru
 logger.remove()
 logger.add(
     sys.stdout,
@@ -15,32 +15,48 @@ logger.add(
 
 
 class Settings(BaseSettings):
-    APP_NAME: str = "AI Document Intelligence Platform"
-    DEBUG: bool = True
+    APP_NAME: str = "DocGrounded"
+    DEBUG: bool = False
+
+    # CORS
+    CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
     # Database
     POSTGRES_USER: str = "postgres"
     POSTGRES_PASSWORD: str = "postgres"
-    POSTGRES_DB: str = "ai_docs"
-    DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/ai_docs"
+    POSTGRES_DB: str = "docgrounded"
+    DATABASE_URL: str = (
+        "postgresql+asyncpg://postgres:postgres@localhost:5432/docgrounded"
+    )
 
     # Redis
     REDIS_URL: str = "redis://localhost:6379/0"
 
-    # MinIO / S3
-    MINIO_ENDPOINT: str = "localhost:9000"
-    MINIO_ACCESS_KEY: str = "minioadmin"
-    MINIO_SECRET_KEY: str = "minioadmin"
-    MINIO_SECURE: bool = False
-    MINIO_BUCKET: str = "documents"
+    # Storage (local disk by default; S3-compatible optional)
+    USE_LOCAL_STORAGE: bool = True
+    S3_ENDPOINT: str = "localhost:8333"
+    S3_ACCESS_KEY: str = ""
+    S3_SECRET_KEY: str = ""
+    S3_SECURE: bool = False
+    S3_BUCKET: str = "documents"
 
-    # JWT
+    # OCR
+    TESSERACT_CMD: Optional[str] = None
+    MAX_UPLOAD_BYTES: int = 10 * 1024 * 1024
+    MAX_PDF_PAGES: int = 50
+    MAX_IMAGE_PIXELS: int = 25_000_000
+
+    # Rate limits (per minute per client IP)
+    RATE_LIMIT_LOGIN_PER_MIN: int = 20
+    RATE_LIMIT_UPLOAD_PER_MIN: int = 30
+
+    # JWT (SECRET_KEY is required — no default)
     SECRET_KEY: str
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
-    # LLM Keys
+    # LLM Keys (optional; leave empty for offline mode)
     OPENAI_API_KEY: str = ""
     ANTHROPIC_API_KEY: str = ""
     PREFERRED_LLM_PROVIDER: str = "openai"
@@ -54,7 +70,11 @@ class Settings(BaseSettings):
     RAG_TOP_K: int = 3
 
     @model_validator(mode="after")
-    def validate_rag_settings(self) -> "Settings":
+    def validate_settings(self) -> "Settings":
+        if not self.SECRET_KEY or len(self.SECRET_KEY.strip()) < 16:
+            raise ValueError(
+                "SECRET_KEY must be set and at least 16 characters long."
+            )
         if (
             self.RAG_CHUNK_SIZE < 1
             or self.RAG_CHUNK_SIZE > self.RAG_MAX_TOKENS_PER_CHUNK

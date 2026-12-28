@@ -1,25 +1,7 @@
-import io
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
-
-from loguru import logger
-from PIL import Image
-
-try:
-    import os
-
-    import pytesseract
-
-    if pytesseract:
-        # Explicitly configure brew binary path on macOS
-        if os.path.exists("/opt/homebrew/bin/tesseract"):
-            pytesseract.pytesseract.tesseract_cmd = "/opt/homebrew/bin/tesseract"
-        elif os.path.exists("/usr/local/bin/tesseract"):
-            pytesseract.pytesseract.tesseract_cmd = "/usr/local/bin/tesseract"
-except ImportError:
-    pytesseract = None
 
 from app.agents.state import AgentState
 from app.core.config import settings
@@ -34,6 +16,10 @@ from app.models.models import (
 from app.services.llm import llm_service
 from app.services.rag import rag_service
 from app.utils.s3 import storage
+from doc_intel_core.confidence import compute_confidence
+from doc_intel_core.extract import mask_sensitive_numbers
+from doc_intel_core.ocr import extract_text_from_bytes
+from loguru import logger
 from sqlalchemy import select, update
 
 
@@ -65,6 +51,10 @@ def _build_retrieved_text(retrieved_context: Dict[str, List[Dict[str, Any]]]) ->
                 ordered_chunks.append(hit)
     ordered_chunks.sort(key=lambda c: c.get("chunk_index", 0))
     return "\n\n".join(c.get("text", "") for c in ordered_chunks if c.get("text"))
+
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 # Helper to save execution log in a separate transaction
@@ -100,137 +90,12 @@ async def log_agent_execution(
             logger.error(f"Failed to log agent execution: {e}")
 
 
-# MOCK DATA TEMPLATES FOR FALLBACK OCR
-MOCK_OCR_TEMPLATES = {
-    "invoice": (
-        "ACME Supplies LLC\n"
-        "123 Industrial Parkway, Suite 500\n"
-        "INVOICE\n"
-        "Invoice Number: INV-2026-987\n"
-        "Date: 2026-06-05\n"
-        "Due Date: 2026-07-05\n"
-        "Bill To:\n"
-        "Acme Corp\n"
-        "100 Main Street\n"
-        "Items:\n"
-        "1. Server Support Plan - Qty 1 - Price $100.00\n"
-        "2. Custom Development - Qty 1 - Price $20.50\n"
-        "Subtotal: $120.50\n"
-        "Tax (0%): $0.00\n"
-        "Total: $120.50\n"
-        "Thank you for your business!"
-    ),
-    "receipt": (
-        "COFFEE DELIGHT #441\n"
-        "555 ESPRESSO WAY\n"
-        "Date: 2026-06-05 14:32\n"
-        "TRANS: 98172635\n"
-        "1 LATTE MACCHIATO - $4.75\n"
-        "1 BLUEBERRY MUFFIN - $3.50\n"
-        "1 BOTTLED WATER - $2.25\n"
-        "SUBTOTAL: $10.50\n"
-        "TAX: $0.85\n"
-        "TOTAL: $11.35\n"
-        "CARD ************1234\n"
-        "THANK YOU!"
-    ),
-    "contract": (
-        "SOFTWARE LICENSE AGREEMENT\n"
-        "This Agreement is made on 2026-06-05 (Effective Date) by and between:\n"
-        'Acme Corp ("Licensee") and GlobeTech Solutions ("Licensor").\n'
-        "Licensor grants Licensee a non-transferable, non-exclusive license to use the Platform Software.\n"
-        "The total value of this agreement is $15,000.00.\n"
-        "This contract will expire on 2027-06-05."
-    ),
-    "po": (
-        "ACME CORP - PURCHASE ORDER\n"
-        "PO Number: PO-2026-441\n"
-        "PO Date: 2026-06-05\n"
-        "To Vendor:\n"
-        "Office Depot Supply\n"
-        "Items:\n"
-        "1. Ergonomic Chairs - Qty 5 - $250.00 each - Total $1,250.00\n"
-        "2. Desk Organizers - Qty 10 - $15.00 each - Total $150.00\n"
-        "Total PO Amount: $1,400.00\n"
-        "Shipping Address: Acme Corp HQ"
-    ),
-    "resume": (
-        "John Doe\n"
-        "Email: john.doe@email.com\n"
-        "Skills: Python, TensorFlow, SQLAlchemy\n"
-        "Education: Bachelor of Science in AI (National University)\n"
-        "Experience: 2 Years as Junior ML Engineer at TechCorp"
-    ),
-}
-
-
-def run_tesseract_ocr(image: Image.Image) -> str:
-    """Helper to run Tesseract OCR with multiple preprocessing steps (threshold sweeps) to capture all printed text."""
-    import os
-
-    import pytesseract
-    from PIL import ImageOps
-
-    # Configure path explicitly on macOS
-    if os.path.exists("/opt/homebrew/bin/tesseract"):
-        pytesseract.pytesseract.tesseract_cmd = "/opt/homebrew/bin/tesseract"
-    elif os.path.exists("/usr/local/bin/tesseract"):
-        pytesseract.pytesseract.tesseract_cmd = "/usr/local/bin/tesseract"
-
-    try:
-        # Scale up the image by 2x for better small text extraction
-        w, h = image.size
-        img_resized = image.resize((w * 2, h * 2), Image.Resampling.LANCZOS)
-
-        # Convert to grayscale
-        gray = ImageOps.grayscale(img_resized)
-
-        # We run multiple sweeps and combine them so the heuristic parser has access to all recognized words.
-        # This is extremely useful when some parts of a colored document are recognized at thresh 60 and others at thresh 110 or standard grayscale.
-        texts = []
-
-        # 1. Grayscale OCR
-        text_gray = pytesseract.image_to_string(gray)
-        if text_gray.strip():
-            texts.append(text_gray)
-
-        # 2. Threshold sweeps (standard and inverted)
-        for thresh in [60, 80, 110, 140]:
-            # Standard
-            binarized = gray.point(lambda p: 255 if p > thresh else 0)
-            text_bin = pytesseract.image_to_string(binarized)
-            if text_bin.strip() and text_bin not in texts:
-                texts.append(text_bin)
-
-            # Inverted
-            binarized_inv = gray.point(lambda p: 0 if p > thresh else 255)
-            text_bin_inv = pytesseract.image_to_string(binarized_inv)
-            if text_bin_inv.strip() and text_bin_inv not in texts:
-                texts.append(text_bin_inv)
-
-        # If all sweeps failed, try standard OCR on original image
-        if not texts:
-            text_orig = pytesseract.image_to_string(image)
-            if text_orig.strip():
-                texts.append(text_orig)
-
-        combined_text = "\n\n--- PREPROCESSED OCR SWEEP ---\n\n".join(texts)
-        logger.info(
-            f"Tesseract OCR completed. Generated {len(texts)} sweeps, combined text length: {len(combined_text)}"
-        )
-        return combined_text
-    except Exception as e:
-        logger.warning(f"PyTesseract execution failed: {e}")
-        return ""
-
-
 async def ocr_agent(state: AgentState) -> Dict[str, Any]:
-    """OCR Agent: Downloads file and extracts text using Tesseract, falling back to mock or LLM."""
+    """OCR Agent: Downloads file and extracts text via doc_intel_core (no silent mock fallback)."""
     start_time = time.time()
     doc_id = state["document_id"]
     logger.info(f"[OCR Node] Processing document {doc_id}")
 
-    # 1. Fetch document metadata from DB
     async with db.async_session_maker() as session:
         stmt = select(Document).where(Document.id == uuid.UUID(doc_id))
         res = await session.execute(stmt)
@@ -244,7 +109,6 @@ async def ocr_agent(state: AgentState) -> Dict[str, Any]:
         filename = doc.name
         mime_type = doc.mime_type
 
-        # Get active workflow run
         wf_stmt = select(WorkflowRun).where(
             WorkflowRun.document_id == doc.id, WorkflowRun.status == "running"
         )
@@ -252,7 +116,6 @@ async def ocr_agent(state: AgentState) -> Dict[str, Any]:
         wf = wf_res.scalar_one_or_none()
         workflow_run_id = str(wf.id) if wf else str(uuid.uuid4())
 
-    # 2. Download from S3 storage
     try:
         file_bytes = await storage.download_file_bytes(storage_path)
     except Exception as e:
@@ -270,122 +133,44 @@ async def ocr_agent(state: AgentState) -> Dict[str, Any]:
         )
         return {"errors": [error_msg], "status": "failed"}
 
-    # 3. Perform OCR or PDF text extraction
-    extracted_text = ""
-    ocr_method = "pytesseract"
-    ocr_error = None
     try:
-        if pytesseract and (
-            mime_type.startswith("image/")
-            or filename.lower().endswith((".png", ".jpg", ".jpeg"))
-        ):
-            image = Image.open(io.BytesIO(file_bytes))
-            extracted_text = run_tesseract_ocr(image)
-            logger.info(
-                "Successfully extracted text using PyTesseract OCR (with threshold preprocessing)."
-            )
-        elif mime_type == "application/pdf" or filename.lower().endswith(".pdf"):
-            try:
-                import fitz  # PyMuPDF
-
-                pdf_doc = fitz.open(stream=file_bytes, filetype="pdf")
-                pages_text = []
-                is_certificate = (
-                    "cert" in filename.lower()
-                    or "marks" in filename.lower()
-                    or "result" in filename.lower()
-                    or "sem" in filename.lower()
-                )
-
-                for page in pdf_doc:
-                    text = page.get_text()
-                    page_text = text
-
-                    # If a PDF page has minimal or no selectable text, run OCR
-                    if (is_certificate and len(text.strip()) < 150 and pytesseract) or (
-                        not text.strip() and pytesseract
-                    ):
-                        pix = page.get_pixmap(
-                            dpi=300
-                        )  # Render at 300 DPI for high quality OCR
-                        img_data = pix.tobytes("png")
-                        img = Image.open(io.BytesIO(img_data))
-                        ocr_text = run_tesseract_ocr(img)
-
-                        # Use OCR text if it yields richer text, otherwise fall back to selectable text
-                        if len(ocr_text.strip()) > len(text.strip()):
-                            page_text = ocr_text
-                            ocr_method = "pymupdf_ocr"
-                        else:
-                            ocr_method = "pymupdf_text"
-                    else:
-                        ocr_method = "pymupdf_text"
-
-                    pages_text.append(page_text)
-
-                extracted_text = "\n".join(pages_text)
-                logger.info(
-                    f"Successfully extracted text using PyMuPDF ({ocr_method}). Length: {len(extracted_text)}"
-                )
-            except Exception as pdf_err:
-                logger.warning(
-                    f"PyMuPDF extraction failed: {pdf_err}. Falling back to pypdf."
-                )
-                import pypdf
-
-                reader = pypdf.PdfReader(io.BytesIO(file_bytes))
-                pages_text = []
-                for page in reader.pages:
-                    text = page.extract_text()
-                    if text:
-                        pages_text.append(text)
-                extracted_text = "\n".join(pages_text)
-                ocr_method = "pypdf"
-        else:
-            ocr_method = "fallback_mock"
-            logger.info(
-                "Tesseract or image/pdf format not supported/available. Using fallback OCR mapping."
-            )
-            extracted_text = ""
-    except Exception as e:
-        ocr_error = str(e)
-        logger.warning(
-            f"Text extraction failed: {e}. Falling back to name-based Mock OCR."
+        ocr_result = extract_text_from_bytes(
+            file_bytes,
+            mime_type=mime_type,
+            filename=filename,
+            max_pages=settings.MAX_PDF_PAGES,
+            max_pixels=settings.MAX_IMAGE_PIXELS,
+            tesseract_cmd=settings.TESSERACT_CMD,
         )
-        ocr_method = "fallback_mock"
-
-    if not extracted_text.strip():
-        fn_lower = filename.lower()
-        if "receipt" in fn_lower:
-            extracted_text = MOCK_OCR_TEMPLATES["receipt"]
-        elif "contract" in fn_lower or "agreement" in fn_lower:
-            extracted_text = MOCK_OCR_TEMPLATES["contract"]
-        elif "purchase" in fn_lower or "po" in fn_lower:
-            extracted_text = MOCK_OCR_TEMPLATES["po"]
-        elif "resume" in fn_lower or "cv" in fn_lower:
-            extracted_text = MOCK_OCR_TEMPLATES["resume"]
-        else:
-            extracted_text = MOCK_OCR_TEMPLATES["invoice"]
+        extracted_text = ocr_result["text"]
+        ocr_method = ocr_result["engine"]
+    except Exception as e:
+        error_msg = f"OCR extraction failed: {e}"
+        logger.error(error_msg)
+        await log_agent_execution(
+            workflow_run_id,
+            "ocr_agent",
+            "failed",
+            {"doc_id": doc_id, "mime_type": mime_type},
+            None,
+            int((time.time() - start_time) * 1000),
+            None,
+            error_msg,
+        )
+        return {"errors": [error_msg], "status": "failed"}
 
     latency = int((time.time() - start_time) * 1000)
 
-    # Save step execution log
     await log_agent_execution(
         workflow_run_id,
         "ocr_agent",
-        "success" if not ocr_error else "warning",
+        "success",
         {"doc_id": doc_id, "mime_type": mime_type},
-        {
-            "text_length": len(extracted_text),
-            "method": ocr_method,
-            "ocr_error": ocr_error,
-        },
+        {"text_length": len(extracted_text), "method": ocr_method},
         latency,
         None,
-        error_msg=ocr_error,
     )
 
-    # Update current step in workflow run
     async with db.async_session_maker() as session:
         await session.execute(
             update(WorkflowRun)
@@ -991,7 +776,7 @@ async def confidence_agent(state: AgentState) -> Dict[str, Any]:
     """Confidence Agent: Estimates final accuracy scoring and sets routing status."""
     start_time = time.time()
     doc_id = state["document_id"]
-    raw_text = state["raw_text"]
+    state["raw_text"]
     extracted_data = state["extracted_data"] or {}
     validation_results = state["validation_results"] or {}
     field_citations = state.get("field_citations") or {}
@@ -1028,35 +813,19 @@ async def confidence_agent(state: AgentState) -> Dict[str, Any]:
         wf = wf_res.scalar_one_or_none()
         workflow_run_id = str(wf.id) if wf else str(uuid.uuid4())
 
-    logger.info(f"[Confidence Node] Running accuracy evaluation on document {doc_id}")
+    logger.info(f"[Confidence Node] Running deterministic confidence evaluation on document {doc_id}")
 
-    try:
-        confidence_score, rationale, usage = await llm_service.generate_confidence(
-            raw_text, extracted_data
-        )
-    except Exception as e:
-        error_msg = f"Confidence evaluation failed: {e}"
-        logger.error(error_msg)
-        await log_agent_execution(
-            workflow_run_id,
-            "confidence_agent",
-            "failed",
-            {"extracted_data": extracted_data},
-            None,
-            int((time.time() - start_time) * 1000),
-            None,
-            error_msg,
-        )
-        return {"errors": [error_msg], "status": "failed"}
+    classification = state.get("classification") or "other"
+    masked_data = mask_sensitive_numbers(extracted_data)
+    masked_citations = mask_sensitive_numbers(field_citations)
 
-    # Adjust confidence score if program validation checks failed
-    if not validation_results.get("is_valid", True):
-        # penalize score
-        original_score = confidence_score
-        confidence_score = max(0.40, confidence_score - 0.25)
-        rationale = f"[Penalized from {original_score:.2f} due to validation errors] {rationale}"
+    confidence_score, rationale, final_status = compute_confidence(
+        doc_type=classification,
+        validation_results=validation_results,
+        extraction=masked_data,
+        ocr_quality=1.0,
+    )
 
-    # Route decision: confidence < 0.80 or retrieval failure requires review
     if state.get("retrieval_failed"):
         confidence_score = min(confidence_score, 0.45)
         retrieval_err = state.get("retrieval_error") or "No relevant chunks retrieved"
@@ -1064,8 +833,10 @@ async def confidence_agent(state: AgentState) -> Dict[str, Any]:
             f"[Routed to review due to retrieval failure: {retrieval_err}] {rationale}"
         )
         final_status = "review_needed"
-    else:
-        final_status = "review_needed" if confidence_score < 0.80 else "completed"
+
+    extracted_data = masked_data
+    field_citations = masked_citations
+    usage = {"model": "deterministic", "latency_ms": 0}
 
     latency = int((time.time() - start_time) * 1000)
 
