@@ -89,7 +89,8 @@ export function CommunityVsEnterprise() {
   return (
     <section
       id="enterprise"
-      className="border-b border-[#0B132B]/10 bg-[#FAF4EC] py-20"
+      className="border-b py-20"
+      style={{ backgroundColor: "var(--bg)", borderColor: "var(--line)" }}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -97,10 +98,13 @@ export function CommunityVsEnterprise() {
             <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
               Three Product Editions
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0B132B] sm:text-4xl">
+            <h2
+              className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl"
+              style={{ color: "var(--ink-strong)" }}
+            >
               Community, Business &amp; Enterprise
             </h2>
-            <p className="mt-3 text-base text-slate-700">
+            <p className="mt-3 text-base" style={{ color: "var(--ink-soft)" }}>
               Start with the free, open-source Community edition ({SITE_CONFIG.license}
               ). Upgrade to Business or customizable Enterprise solutions as
               your document operations grow.
@@ -116,7 +120,10 @@ export function CommunityVsEnterprise() {
           </a>
         </div>
 
-        <div className="mt-10 overflow-x-auto rounded-2xl border border-[#0B132B]/15 bg-[#FFFDF9] shadow-sm">
+        <div
+          className="mt-10 overflow-x-auto rounded-2xl border shadow-sm"
+          style={{ backgroundColor: "var(--surface)", borderColor: "var(--line)" }}
+        >
           <table className="w-full min-w-[760px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-[#0B132B]/10 bg-[#0B132B] text-white">
@@ -134,12 +141,17 @@ export function CommunityVsEnterprise() {
             </thead>
             <tbody className="divide-y divide-[#0B132B]/10">
               {EDITION_ROWS.map((row) => (
-                <tr key={row.capability} className="hover:bg-[#FAF4EC]/70 transition-colors">
-                  <td className="px-5 py-4 font-semibold text-[#0B132B]">
+                <tr key={row.capability} className="transition-colors hover:bg-[var(--blue-soft)]/35">
+                  <td
+                    className="px-5 py-4 font-semibold"
+                    style={{ color: "var(--ink-strong)" }}
+                  >
                     {row.capability}
                   </td>
-                  <td className="px-5 py-4 text-slate-700">{row.community}</td>
-                  <td className="px-5 py-4 text-slate-700">
+                  <td className="px-5 py-4" style={{ color: "var(--ink-soft)" }}>
+                    {row.community}
+                  </td>
+                  <td className="px-5 py-4" style={{ color: "var(--ink)" }}>
                     <span className="inline-flex flex-wrap items-center gap-1.5">
                       <span>{row.business}</span>
                       <span

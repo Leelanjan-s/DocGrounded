@@ -1,8 +1,12 @@
+<p align="center">
+  <img src="website/public/logo.png" alt="DocGrounded logo" width="140" />
+</p>
+
 # DocGrounded: open-source invoice OCR and PDF to JSON
 
-DocGrounded is a self-hosted document extraction platform and Agent Skill for open-source invoice OCR and PDF-to-JSON conversion. It processes invoices, receipts, purchase orders, contracts, and resumes with source quote verification, deterministic confidence scoring, Aadhaar/PAN masking, and human-in-the-loop review.
+DocGrounded (**AI Document Intelligence**) is a self-hosted document extraction platform and Agent Skill for open-source invoice OCR and PDF-to-JSON conversion. It processes invoices, receipts, purchase orders, contracts, and resumes with source quote verification, deterministic confidence scoring, Aadhaar/PAN masking, and human-in-the-loop review.
 
-> **Demo:** *(Planned — add a recorded GIF using synthetic sample data before public launch.)*
+> **Website:** https://leelanjan-s.github.io/DocGrounded/
 
 ## Quickstart
 
@@ -47,23 +51,39 @@ python3 dist/doc-intelligence/scripts/pipeline.py run --mode offline --input pat
 ```
 See [docs/SKILL_TESTS.md](docs/SKILL_TESTS.md) for tested vs untested agents.
 
-## Community vs Enterprise
+## Editions: Community vs Business vs Enterprise
 
-| Feature | Community (Apache-2.0) | Enterprise |
+DocGrounded is available as a free, open-source **Community (Apache-2.0)** edition, with **Business** and customizable **Enterprise** offerings built by Pace Wisdom Solutions:
+
+| Capability | Community (Free · Apache-2.0) | Business (Paid) | Enterprise (Customizable) |
+|---|---|---|---|
+| **OCR & Document Processing** | `Available` — PDF, AcroForm, PNG/JPEG/TIFF | `Partially Available` — Docling / tables | `Partially Available` — Custom parsers |
+| **Classification & Extraction** | `Available` — 5 Community types + offline mode | `Partially Available` — Reusable packs | `Partially Available` — Custom types & packs |
+| **Source Evidence** | `Available` — Chunk citations + quote check | `Partially Available` — Coordinates & audit history | `Partially Available` — Full compliance evidence |
+| **Validation & Reconciliation** | `Available` — Required fields, types, totals | `Partially Available` — Configurable rules & PO/GRN | `Planned` — 3-way reconciliation & ERP rules |
+| **Human Review & Approvals** | `Available` — Approve / reject / edit | `Partially Available` — Multi-level approvals | `Partially Available` — SLA tracking & escalations |
+| **Ingestion & Integrations** | `Available` — UI upload, REST API, JSON/CSV | `Planned` — Email/folder ingestion, webhooks | `Planned` — Tally, Zoho, QuickBooks, Xero, ERP |
+| **Search & Analytics** | `Available` — Per-user `pgvector` + basic counts | `Planned` — Org search & team admin | `Planned` — Cross-doc Q&A & analytics |
+| **Security & Hosting** | `Available` — JWT, user isolation, Docker, local/S3-compat | `Partially Available` — Team administration | `Planned` — SSO, RBAC, AWS VPC, managed hosting, SLA |
+
+### Ten Enterprise Feature Modules
+
+| # | Module | Status |
 |---|---|---|
-| OCR (text and scanned PDF, images) | Yes | Yes |
-| 7-stage pipeline, source quotes, validation, deterministic confidence | Yes | Yes |
-| Document types | Invoice, Receipt, Purchase Order, Contract, Resume | Additional document packs |
-| Custom types (dynamic schema discovery) | No (`other` -> `review_needed`) | Yes |
-| Human review screen | Approve / reject / edit | Planned: queues, multi-level approval |
-| Accounts | Login, private documents per user | Planned: organisations, roles, SSO |
-| Metrics | Basic workflow counts | Token/cost analytics dashboard |
-| Storage | Local disk (default), S3-compatible (SeaweedFS) | Same |
-| REST API, JSON/CSV export | Yes | Yes |
-| Security fixes, Aadhaar/PAN masking, user data isolation | Yes, always | Yes |
-| Agent Skill, offline mode, bring-your-own LLM key | Yes | Pro packs later |
+| 1 | Advanced Evidence-Based Extraction | `Partially Available` |
+| 2 | Advanced Document Parsing (Tesseract + optional Docling) | `Partially Available` |
+| 3 | Intelligent Business Validation & Duplicate Detection | `Partially Available` |
+| 4 | Cross-Document Reconciliation (PO ↔ GRN ↔ Invoice) | `Planned` |
+| 5 | Advanced Human Review & Approval Workflows | `Partially Available` |
+| 6 | Automated Email & Cloud Ingestion | `Planned` |
+| 7 | Enterprise APIs, Webhooks & ERP Integrations | `Partially Available` |
+| 8 | Enterprise Document Intelligence Search & Analytics | `Partially Available` |
+| 9 | Enterprise Security, SSO & Governance | `Partially Available` |
+| 10 | Reusable Document Packs & Workflow Templates | `Partially Available` |
 
-See [ENTERPRISE.md](ENTERPRISE.md) and [docs/FEATURE_IMPLEMENTATION_STATUS.md](docs/FEATURE_IMPLEMENTATION_STATUS.md) for the three editions (Community, Business, Enterprise), the 10 Enterprise feature modules, and custom development options.
+> Our Enterprise offering is continuously evolving. Some capabilities are already available, while others are in development or planned. Custom integrations and workflows can be evaluated upon request.
+
+See [ENTERPRISE.md](ENTERPRISE.md), [docs/FEATURE_IMPLEMENTATION_STATUS.md](docs/FEATURE_IMPLEMENTATION_STATUS.md), and [docs/CUSTOM_ENTERPRISE_DEVELOPMENT.md](docs/CUSTOM_ENTERPRISE_DEVELOPMENT.md) for full details.
 
 ## Architecture
 - `packages/doc_intel_core/`: Pure-Python OCR, classification, offline extraction, source-quote validation, Aadhaar/PAN masking, and deterministic confidence scoring (no web, DB, or S3 imports).

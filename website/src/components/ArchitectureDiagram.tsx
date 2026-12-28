@@ -111,7 +111,7 @@ export function ArchitectureDiagram() {
     }`;
 
   return (
-    <section id="architecture" className="bg-navy-grid py-20 text-white">
+    <section id="architecture" className="bg-arch-grid py-20 text-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">

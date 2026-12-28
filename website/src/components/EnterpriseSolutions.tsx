@@ -29,7 +29,8 @@ export function EnterpriseSolutions() {
   return (
     <section
       id="enterprise-solutions"
-      className="border-b border-[#0B132B]/10 bg-[#FFFDF9] py-20"
+      className="border-b py-20"
+      style={{ backgroundColor: "var(--bg-alt)", borderColor: "var(--line)" }}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Enterprise Hero & Positioning Banner */}
@@ -74,10 +75,13 @@ export function EnterpriseSolutions() {
               <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
                 Enterprise Roadmap &amp; Capabilities
               </p>
-              <h3 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0B132B] sm:text-3xl">
+              <h3
+                className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl"
+                style={{ color: "var(--ink-strong)" }}
+              >
                 Ten Enterprise Feature Modules
               </h3>
-              <p className="mt-2 max-w-2xl text-sm text-slate-600">
+              <p className="mt-2 max-w-2xl text-sm" style={{ color: "var(--ink-soft)" }}>
                 Each module&apos;s status reflects actual repository inspection.
                 Partially available modules include verified Community
                 foundations alongside planned Enterprise enhancements.
@@ -110,14 +114,18 @@ export function EnterpriseSolutions() {
               return (
                 <div
                   key={mod.id}
-                  className="flex flex-col rounded-2xl border border-[#0B132B]/12 bg-[#FAF4EC] p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                  className="reveal-on-scroll flex flex-col rounded-2xl border p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                  style={{ backgroundColor: "var(--surface)", borderColor: "var(--line)" }}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <span className="font-mono text-[11px] font-semibold text-slate-400">
                         Feature {mod.id} · {mod.phase}
                       </span>
-                      <h4 className="mt-0.5 text-base font-bold text-[#0B132B]">
+                      <h4
+                        className="mt-0.5 text-base font-bold"
+                        style={{ color: "var(--ink-strong)" }}
+                      >
                         {mod.name}
                       </h4>
                     </div>
@@ -128,11 +136,11 @@ export function EnterpriseSolutions() {
                     </span>
                   </div>
 
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                  <p className="mt-2.5 text-sm leading-relaxed" style={{ color: "var(--ink-soft)" }}>
                     {mod.description}
                   </p>
-                  <p className="mt-2 text-xs font-medium text-slate-500">
-                    <strong className="text-[#0B132B]">Business value:</strong>{" "}
+                  <p className="mt-2 text-xs font-medium" style={{ color: "var(--ink-soft)" }}>
+                    <strong style={{ color: "var(--ink-strong)" }}>Business value:</strong>{" "}
                     {mod.businessValue}
                   </p>
 
@@ -185,23 +193,27 @@ export function EnterpriseSolutions() {
 
         {/* Industry Use Cases & Enterprise Pricing Model */}
         <div className="mt-14 grid gap-8 lg:grid-cols-12">
-          <div className="rounded-2xl border border-[#0B132B]/12 bg-[#FAF4EC] p-6 shadow-sm lg:col-span-7">
+          <div
+            className="rounded-2xl border p-6 shadow-sm lg:col-span-7"
+            style={{ backgroundColor: "var(--surface)", borderColor: "var(--line)" }}
+          >
             <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
               Industry Use Cases
             </p>
-            <h3 className="mt-1.5 text-xl font-bold text-[#0B132B]">
+            <h3 className="mt-1.5 text-xl font-bold" style={{ color: "var(--ink-strong)" }}>
               Where teams apply DocGrounded
             </h3>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               {INDUSTRY_USE_CASES.map((uc) => (
                 <div
                   key={uc.industry}
-                  className="rounded-xl border border-[#0B132B]/10 bg-[#FFFDF9] p-4"
+                  className="rounded-xl border p-4"
+                  style={{ backgroundColor: "var(--bg-alt)", borderColor: "var(--line)" }}
                 >
-                  <h4 className="text-sm font-bold text-[#0B132B]">
+                  <h4 className="text-sm font-bold" style={{ color: "var(--ink-strong)" }}>
                     {uc.industry}
                   </h4>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--ink-soft)" }}>
                     {uc.detail}
                   </p>
                 </div>
@@ -209,18 +221,21 @@ export function EnterpriseSolutions() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#0B132B]/12 bg-[#FAF4EC] p-6 shadow-sm lg:col-span-5">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#059669]">
+          <div
+            className="rounded-2xl border p-6 shadow-sm lg:col-span-5"
+            style={{ backgroundColor: "var(--surface)", borderColor: "var(--line)" }}
+          >
+            <p className="text-xs font-bold uppercase tracking-widest text-[#10B981]">
               Enterprise Pricing
             </p>
-            <h3 className="mt-1.5 text-xl font-bold text-[#0B132B]">
+            <h3 className="mt-1.5 text-xl font-bold" style={{ color: "var(--ink-strong)" }}>
               {ENTERPRISE_POSITIONING.pricingStatement}
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+            <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--ink-soft)" }}>
               Pricing is tailored to your operational scope and infrastructure
               model, based on:
             </p>
-            <ul className="mt-4 grid grid-cols-1 gap-1.5 text-xs text-slate-700 sm:grid-cols-2">
+            <ul className="mt-4 grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-2" style={{ color: "var(--ink)" }}>
               {PRICING_FACTORS.map((factor) => (
                 <li key={factor} className="flex items-start gap-2">
                   <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB]" />
@@ -228,7 +243,10 @@ export function EnterpriseSolutions() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+            <p
+              className="mt-4 rounded-xl p-3 text-xs"
+              style={{ backgroundColor: "var(--bg-alt)", color: "var(--ink-soft)" }}
+            >
               {ENTERPRISE_POSITIONING.pricingNote}
             </p>
           </div>

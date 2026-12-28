@@ -14,10 +14,17 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export const metadata: Metadata = {
-  title: "DocGrounded — AI Document Intelligence | Turn documents into trusted business data",
+  title:
+    "DocGrounded — AI Document Intelligence | Turn documents into trusted business data",
   description:
     "Open-source Document Operations Platform. Transform invoices, receipts, purchase orders, contracts, and resumes into verified, source-grounded JSON with FastAPI, LangGraph, PostgreSQL pgvector, Redis, and Next.js.",
+  icons: {
+    icon: `${BASE_PATH}/logo.png`,
+    apple: `${BASE_PATH}/logo.png`,
+  },
   keywords: [
     "AI Document Intelligence",
     "DocGrounded",
@@ -36,14 +43,24 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('docgrounded-theme');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} scroll-smooth`}>
-      <body className="bg-[#FAF4EC] text-[#0B132B] font-sans antialiased selection:bg-[#2563EB]/20 selection:text-[#0B132B]">
+    <html
+      lang="en"
+      data-theme="light"
+      suppressHydrationWarning
+      className={`${inter.variable} ${jetbrainsMono.variable} scroll-smooth`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="font-sans antialiased selection:bg-[#2563EB]/20">
         {children}
       </body>
     </html>

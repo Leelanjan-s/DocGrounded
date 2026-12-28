@@ -53,7 +53,8 @@ export function CustomSolutionSection() {
   return (
     <section
       id="custom-enterprise"
-      className="border-b border-[#0B132B]/10 bg-[#FAF4EC] py-20"
+      className="border-b py-20"
+      style={{ backgroundColor: "var(--bg)", borderColor: "var(--line)" }}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
@@ -62,10 +63,10 @@ export function CustomSolutionSection() {
             <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
               Custom Enterprise Development
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0B132B]">
+            <h2 className="mt-2 text-3xl font-bold tracking-tight" style={{ color: "var(--ink-strong)" }}>
               Need Something Beyond Our Current Features?
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+            <p className="mt-4 text-sm leading-relaxed sm:text-base" style={{ color: "var(--ink-soft)" }}>
               Every business has unique document-processing requirements. If our
               existing capabilities or planned Enterprise features do not fully
               address your workflow, we can work with your team to understand
@@ -76,7 +77,12 @@ export function CustomSolutionSection() {
               {CUSTOM_EXAMPLES.map((example) => (
                 <div
                   key={example}
-                  className="flex items-center gap-2.5 rounded-xl border border-[#0B132B]/12 bg-[#FFFDF9] px-3.5 py-2.5 text-sm font-medium text-[#0B132B]"
+                  className="flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium"
+                  style={{
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--line)",
+                    color: "var(--ink-strong)",
+                  }}
                 >
                   <span className="h-2 w-2 shrink-0 rounded-full bg-[#10B981]" />
                   <span>{example}</span>
@@ -92,13 +98,16 @@ export function CustomSolutionSection() {
           </div>
 
           {/* Right: Configurable Mailto Enquiry Form (no invented backend) */}
-          <div className="rounded-2xl border border-[#0B132B]/15 bg-[#FFFDF9] p-6 shadow-sm sm:p-8 lg:col-span-7">
-            <h3 className="text-xl font-bold text-[#0B132B]">
+          <div
+            className="rounded-2xl border p-6 shadow-sm sm:p-8 lg:col-span-7"
+            style={{ backgroundColor: "var(--surface)", borderColor: "var(--line)" }}
+          >
+            <h3 className="text-xl font-bold" style={{ color: "var(--ink-strong)" }}>
               Request a Custom Enterprise Solution
             </h3>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs" style={{ color: "var(--ink-soft)" }}>
               Prepares an enquiry email to{" "}
-              <span className="font-mono text-[#0B132B]">
+              <span className="font-mono" style={{ color: "var(--ink-strong)" }}>
                 {SITE_CONFIG.contactEmail}
               </span>
               . Submitting this form does not create a development commitment

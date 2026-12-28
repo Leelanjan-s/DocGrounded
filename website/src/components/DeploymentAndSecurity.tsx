@@ -59,17 +59,18 @@ export function DeploymentAndSecurity() {
     <>
       <section
         id="deployment"
-        className="border-b border-[#0B132B]/10 bg-[#FFFDF9] py-20"
+        className="border-b py-20"
+        style={{ backgroundColor: "var(--bg-alt)", borderColor: "var(--line)" }}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
               Enterprise Hosting Architecture
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0B132B] sm:text-4xl">
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl" style={{ color: "var(--ink-strong)" }}>
               Three deployment models for every stage
             </h2>
-            <p className="mt-3 text-base text-slate-600">
+            <p className="mt-3 text-base" style={{ color: "var(--ink-soft)" }}>
               Verified local disk and S3-compatible endpoint storage today;
               managed cloud and customer-controlled AWS VPC deployments on the
               Enterprise roadmap.
@@ -80,10 +81,11 @@ export function DeploymentAndSecurity() {
             {DEPLOYMENT_OPTIONS.map((opt) => (
               <div
                 key={opt.name}
-                className="rounded-2xl border border-[#0B132B]/12 bg-[#FAF4EC] p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                className="reveal-on-scroll rounded-2xl border p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                style={{ backgroundColor: "var(--surface)", borderColor: "var(--line)" }}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-base font-bold text-[#0B132B]">
+                  <h3 className="text-base font-bold" style={{ color: "var(--ink-strong)" }}>
                     {opt.name}
                   </h3>
                   <span
@@ -92,7 +94,7 @@ export function DeploymentAndSecurity() {
                     {opt.status}
                   </span>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                <p className="mt-3 text-sm leading-relaxed" style={{ color: "var(--ink-soft)" }}>
                   {opt.description}
                 </p>
               </div>
@@ -101,16 +103,19 @@ export function DeploymentAndSecurity() {
         </div>
       </section>
 
-      <section className="border-b border-[#0B132B]/10 bg-[#FAF4EC] py-20">
+      <section
+        className="border-b py-20"
+        style={{ backgroundColor: "var(--bg)", borderColor: "var(--line)" }}
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#059669]">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#10B981]">
               Security, Privacy &amp; Integrations
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0B132B] sm:text-4xl">
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl" style={{ color: "var(--ink-strong)" }}>
               Defense in depth for sensitive business files
             </h2>
-            <p className="mt-3 text-base text-slate-600">
+            <p className="mt-3 text-base" style={{ color: "var(--ink-soft)" }}>
               Integrates via authenticated REST API, JSON/CSV export, or the
               standalone Agent Skill CLI—with deterministic safeguards at every
               boundary.
@@ -121,15 +126,16 @@ export function DeploymentAndSecurity() {
             {SECURITY_CONTROLS.map((ctrl) => (
               <div
                 key={ctrl.title}
-                className="rounded-2xl border border-[#0B132B]/12 bg-[#FFFDF9] p-6"
+                className="reveal-on-scroll rounded-2xl border p-6"
+                style={{ backgroundColor: "var(--surface)", borderColor: "var(--line)" }}
               >
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-                  <h3 className="text-base font-bold text-[#0B132B]">
+                  <h3 className="text-base font-bold" style={{ color: "var(--ink-strong)" }}>
                     {ctrl.title}
                   </h3>
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2.5 text-sm leading-relaxed" style={{ color: "var(--ink-soft)" }}>
                   {ctrl.detail}
                 </p>
               </div>

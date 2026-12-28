@@ -96,17 +96,21 @@ export function InvoiceDemoSection() {
   return (
     <section
       id="invoice-demo"
-      className="border-b border-[#0B132B]/10 bg-[#FAF4EC] py-20"
+      className="border-b py-20"
+      style={{ backgroundColor: "var(--bg-alt)", borderColor: "var(--line)" }}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
             Application Showcase
           </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0B132B] sm:text-4xl">
+          <h2
+            className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl"
+            style={{ color: "var(--ink-strong)" }}
+          >
             Real application screens &amp; invoice walkthrough
           </h2>
-          <p className="mt-3 text-base text-slate-600">
+          <p className="mt-3 text-base" style={{ color: "var(--ink-soft)" }}>
             Genuine screenshots from the running Next.js + FastAPI platform,
             paired with an interactive walkthrough of how an invoice moves from
             OCR to verified JSON.
@@ -114,7 +118,10 @@ export function InvoiceDemoSection() {
         </div>
 
         {/* Genuine Screenshots Gallery */}
-        <div className="mt-10 rounded-2xl border border-[#0B132B]/12 bg-[#FFFDF9] p-4 shadow-sm sm:p-6">
+        <div
+          className="mt-10 rounded-2xl border p-4 shadow-sm sm:p-6"
+          style={{ backgroundColor: "var(--surface)", borderColor: "var(--line)" }}
+        >
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
             <div className="flex flex-wrap gap-2" role="tablist" aria-label="Application screenshots">
               {SCREENSHOTS.map((shot) => {
@@ -155,13 +162,22 @@ export function InvoiceDemoSection() {
         </div>
 
         {/* Interactive Invoice Processing Demonstration */}
-        <div className="mt-12 rounded-2xl border border-[#0B132B]/12 bg-[#FFFDF9] p-6 shadow-sm sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
+        <div
+          className="mt-12 rounded-2xl border p-6 shadow-sm sm:p-8"
+          style={{ backgroundColor: "var(--surface)", borderColor: "var(--line)" }}
+        >
+          <div
+            className="flex flex-wrap items-center justify-between gap-4 border-b pb-5"
+            style={{ borderColor: "var(--line)" }}
+          >
             <div>
-              <span className="rounded-md bg-[#10B981]/10 px-2.5 py-1 font-mono text-xs font-semibold text-[#059669]">
+              <span className="rounded-md bg-[#10B981]/10 px-2.5 py-1 font-mono text-xs font-semibold text-[#10B981]">
                 Invoice Processing Walkthrough
               </span>
-              <h3 className="mt-2 text-xl font-bold text-[#0B132B]">
+              <h3
+                className="mt-2 text-xl font-bold"
+                style={{ color: "var(--ink-strong)" }}
+              >
                 Inspect how an invoice is grounded &amp; validated
               </h3>
             </div>

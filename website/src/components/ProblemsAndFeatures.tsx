@@ -81,13 +81,19 @@ const FEATURES = [
 export function ProblemsAndFeatures() {
   return (
     <>
-      <section className="border-b border-[#0B132B]/10 bg-[#FAF4EC] py-20">
+      <section
+        className="border-b py-20"
+        style={{ backgroundColor: "var(--bg-alt)", borderColor: "var(--line)" }}
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
               Why DocGrounded
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0B132B] sm:text-4xl">
+            <h2
+              className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl"
+              style={{ color: "var(--ink-strong)" }}
+            >
               Built for operational trust, not fragile demos
             </h2>
           </div>
@@ -96,20 +102,33 @@ export function ProblemsAndFeatures() {
             {PROBLEMS.map((item) => (
               <div
                 key={item.problem}
-                className="rounded-2xl border border-[#0B132B]/12 bg-[#FFFDF9] p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                className="reveal-on-scroll rounded-2xl border p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                style={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--line)",
+                }}
               >
                 <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                  <span className="rounded-md bg-slate-100 px-2.5 py-1 text-slate-600 line-through decoration-slate-400">
+                  <span
+                    className="rounded-md px-2.5 py-1 line-through opacity-75"
+                    style={{
+                      backgroundColor: "var(--bg-alt)",
+                      color: "var(--ink-soft)",
+                    }}
+                  >
                     {item.problem}
                   </span>
-                  <span aria-hidden="true" className="text-slate-400">
+                  <span aria-hidden="true" style={{ color: "var(--ink-soft)" }}>
                     →
                   </span>
-                  <span className="rounded-md bg-[#10B981]/10 px-2.5 py-1 text-[#059669]">
+                  <span className="rounded-md bg-[#10B981]/15 px-2.5 py-1 text-[#10B981]">
                     {item.solution}
                   </span>
                 </div>
-                <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                <p
+                  className="mt-4 text-sm leading-relaxed"
+                  style={{ color: "var(--ink-soft)" }}
+                >
                   {item.description}
                 </p>
               </div>
@@ -118,13 +137,20 @@ export function ProblemsAndFeatures() {
         </div>
       </section>
 
-      <section id="features" className="border-b border-[#0B132B]/10 bg-[#FFFDF9] py-20">
+      <section
+        id="features"
+        className="border-b py-20"
+        style={{ backgroundColor: "var(--bg)", borderColor: "var(--line)" }}
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
               Features
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0B132B] sm:text-4xl">
+            <h2
+              className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl"
+              style={{ color: "var(--ink-strong)" }}
+            >
               Everything needed for self-hosted document operations
             </h2>
           </div>
@@ -133,15 +159,31 @@ export function ProblemsAndFeatures() {
             {FEATURES.map((feat) => (
               <div
                 key={feat.title}
-                className="flex flex-col rounded-2xl border border-[#0B132B]/12 bg-[#FAF4EC] p-5 transition-all hover:-translate-y-0.5 hover:border-[#2563EB]/40 hover:bg-white hover:shadow-sm"
+                className="reveal-on-scroll flex flex-col rounded-2xl border p-5 transition-all hover:-translate-y-0.5 hover:border-[#2563EB]/50 hover:shadow-md"
+                style={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--line)",
+                }}
               >
-                <span className="w-fit rounded-md border border-[#2563EB]/20 bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#2563EB]">
+                <span
+                  className="w-fit rounded-md border px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#2563EB]"
+                  style={{
+                    backgroundColor: "var(--blue-soft)",
+                    borderColor: "var(--line)",
+                  }}
+                >
                   {feat.tag}
                 </span>
-                <h3 className="mt-3 text-base font-bold text-[#0B132B]">
+                <h3
+                  className="mt-3 text-base font-bold"
+                  style={{ color: "var(--ink-strong)" }}
+                >
                   {feat.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <p
+                  className="mt-2 text-sm leading-relaxed"
+                  style={{ color: "var(--ink-soft)" }}
+                >
                   {feat.detail}
                 </p>
               </div>

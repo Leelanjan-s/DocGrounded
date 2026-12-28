@@ -5,74 +5,210 @@
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Subtle midnight grid background for technical architecture & hero accents */
-.bg-navy-grid {
-  background-color: #070d1d;
+:root {
+  --bg: #fbfaf6;
+  --bg-alt: #f3f1ea;
+  --surface: #ffffff;
+  --ink: #1b2b40;
+  --ink-strong: #0f1c2e;
+  --ink-soft: #4f5d70;
+  --line: rgba(27, 43, 64, 0.12);
+  --line-strong: rgba(27, 43, 64, 0.24);
+  --primary: #2563eb;
+  --primary-deep: #1d4ed8;
+  --verified: #10b981;
+  --verified-deep: #059669;
+  --amber: #f2b544;
+  --amber-soft: #fce9bf;
+  --blue-soft: #e4effa;
+  --dot: rgba(27, 43, 64, 0.13);
+  --shadow: rgba(20, 36, 58, 0.16);
+  --announce-bg: #fce9bf;
+  --announce-ink: #0f1c2e;
+  --announce-soft: #3e4a5c;
+  --stage-bg: #e4effa;
+  --band-bg: #eef4fb;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0e1726;
+  --bg-alt: #122036;
+  --surface: #16263f;
+  --ink: #e4ecf6;
+  --ink-strong: #ffffff;
+  --ink-soft: #a9b8cb;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.22);
+  --primary: #3b82f6;
+  --primary-deep: #60a5fa;
+  --verified: #10b981;
+  --verified-deep: #34d399;
+  --amber: #f2b544;
+  --amber-soft: rgba(242, 181, 68, 0.16);
+  --blue-soft: rgba(59, 130, 246, 0.16);
+  --dot: rgba(255, 255, 255, 0.09);
+  --shadow: rgba(0, 0, 0, 0.55);
+  --announce-bg: #14243a;
+  --announce-ink: #ffffff;
+  --announce-soft: #c9d6e6;
+  --stage-bg: #152a47;
+  --band-bg: #112039;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Dot-grid backdrop for hero */
+.bg-hero-dots {
+  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+
+/* Architecture diagram dark grid (adapts to theme) */
+.bg-arch-grid {
+  background-color: #0b132b;
   background-image:
     linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
+/* Animated SVG connector dashes */
 @keyframes dashFlow {
   to {
     stroke-dashoffset: -36;
   }
 }
-
 .animate-dash-flow {
   stroke-dasharray: 6 6;
   animation: dashFlow 1.6s linear infinite;
 }
 
-@keyframes pulseRing {
-  0%, 100% {
-    opacity: 0.45;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.95;
-    transform: scale(1.03);
+/* Woven hero background threads */
+@keyframes threadFlow {
+  to {
+    stroke-dashoffset: -600;
   }
 }
-
-.animate-pulse-ring {
-  animation: pulseRing 2.8s ease-in-out infinite;
+.animate-thread {
+  stroke-dasharray: 12 18;
+  animation: threadFlow 28s linear infinite;
 }
 
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-4px);
+/* Infinite capability ticker */
+@keyframes tickerScroll {
+  to {
+    transform: translateX(-50%);
   }
 }
-
-.animate-float-slow {
-  animation: floatSlow 5s ease-in-out infinite;
+.animate-ticker {
+  display: flex;
+  width: max-content;
+  animation: tickerScroll 42s linear infinite;
+}
+.ticker-wrap:hover .animate-ticker {
+  animation-play-state: paused;
 }
 
-@keyframes fadeUp {
+/* Squiggle underline draw */
+@keyframes drawStroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.animate-draw {
+  stroke-dasharray: 1;
+  animation: drawStroke 0.9s 0.15s var(--ease-out) both;
+}
+
+/* Hero load rise */
+@keyframes riseIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+  }
+}
+.animate-rise {
+  animation: riseIn 0.7s var(--ease-out) both;
+}
+
+/* Floating chips */
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.animate-float-slow {
+  animation: floatSlow 4.5s ease-in-out infinite;
+}
+
+/* Tour progress bar */
+@keyframes tourProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.animate-tour-bar {
+  transform-origin: left;
+  animation: tourProgress 4.8s linear forwards;
+}
+
+/* Reading progress bar under navbar */
+@keyframes readProgress {
+  to {
+    transform: scaleX(1);
+  }
+}
+.read-progress-bar {
+  transform-origin: left;
+  transform: scaleX(0);
+}
+@supports (animation-timeline: scroll()) {
+  .read-progress-bar {
+    animation: readProgress linear both;
+    animation-timeline: scroll(root);
   }
 }
 
-.animate-fade-up {
-  animation: fadeUp 0.55s ease-out both;
+/* Scroll reveal progressive enhancement */
+@supports (animation-timeline: view()) {
+  .reveal-on-scroll {
+    animation: riseIn linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 20%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-dash-flow,
-  .animate-pulse-ring,
+  .animate-thread,
+  .animate-ticker,
+  .animate-draw,
+  .animate-rise,
   .animate-float-slow,
-  .animate-fade-up {
+  .animate-tour-bar,
+  .read-progress-bar,
+  .reveal-on-scroll {
     animation: none !important;
   }
 }

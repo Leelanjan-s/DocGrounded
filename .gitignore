@@ -22,6 +22,8 @@ raw/
 !backend/requirements.txt
 !skills/doc-intelligence/requirements.txt
 !skills/doc-intelligence/tests/fixtures/*.txt
+!website/public/logo.png
+!website/src/app/icon.png
 !frontend/package.json
 !backend/app/
 !frontend/app/
@@ -39,6 +41,7 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+*.tsbuildinfo
 *.log
 
 # Node/React/Next.js artifacts

@@ -100,16 +100,22 @@ export function WorkflowPipeline() {
   const activeStage = STAGES.find((s) => s.id === activeId) ?? STAGES[0];
 
   return (
-    <section className="border-b border-[#0B132B]/10 bg-[#FAF4EC] py-20">
+    <section
+      className="border-b py-20"
+      style={{ backgroundColor: "var(--bg)", borderColor: "var(--line)" }}
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
             End-to-End Pipeline
           </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0B132B] sm:text-4xl">
+          <h2
+            className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl"
+            style={{ color: "var(--ink-strong)" }}
+          >
             Eight verifiable stages from raw file to audited JSON
           </h2>
-          <p className="mt-3 text-base text-slate-600">
+          <p className="mt-3 text-base" style={{ color: "var(--ink-soft)" }}>
             Every document moves through a LangGraph state machine where
             extraction is treated as untrusted until validated against source
             quotes and deterministic confidence rules.
@@ -127,14 +133,22 @@ export function WorkflowPipeline() {
                 onClick={() => setActiveId(stage.id)}
                 className={`group relative flex flex-col items-start rounded-xl border p-3.5 text-left transition-all ${
                   isSelected
-                    ? "border-[#2563EB] bg-[#0B132B] text-white shadow-md ring-1 ring-[#2563EB] -translate-y-0.5"
-                    : "border-[#0B132B]/12 bg-[#FFFDF9] hover:border-[#0B132B]/30 hover:-translate-y-0.5"
+                    ? "border-[#2563EB] bg-[#2563EB] text-white shadow-md -translate-y-0.5"
+                    : "hover:-translate-y-0.5"
                 }`}
+                style={
+                  isSelected
+                    ? undefined
+                    : {
+                        backgroundColor: "var(--surface)",
+                        borderColor: "var(--line)",
+                      }
+                }
               >
                 <div className="flex w-full items-center justify-between">
                   <span
                     className={`font-mono text-xs font-bold ${
-                      isSelected ? "text-[#38BDF8]" : "text-slate-400"
+                      isSelected ? "text-[#DBEAFE]" : "text-slate-400"
                     }`}
                   >
                     {stage.step}
@@ -148,10 +162,16 @@ export function WorkflowPipeline() {
                     </span>
                   )}
                 </div>
-                <span className={`mt-2 text-sm font-bold ${isSelected ? "text-white" : "text-[#0B132B]"}`}>
+                <span
+                  className="mt-2 text-sm font-bold"
+                  style={{ color: isSelected ? "#FFFFFF" : "var(--ink-strong)" }}
+                >
                   {stage.title}
                 </span>
-                <span className={`mt-1 line-clamp-2 text-[11px] leading-snug ${isSelected ? "text-slate-300" : "text-slate-500"}`}>
+                <span
+                  className="mt-1 line-clamp-2 text-[11px] leading-snug"
+                  style={{ color: isSelected ? "#DBEAFE" : "var(--ink-soft)" }}
+                >
                   {stage.component}
                 </span>
               </button>
@@ -160,29 +180,47 @@ export function WorkflowPipeline() {
         </div>
 
         {/* Active stage detail panel */}
-        <div className="mt-6 rounded-2xl border border-[#0B132B]/15 bg-[#FFFDF9] p-6 shadow-sm sm:p-8">
+        <div
+          className="mt-6 rounded-2xl border p-6 shadow-sm sm:p-8"
+          style={{
+            backgroundColor: "var(--surface)",
+            borderColor: "var(--line)",
+          }}
+        >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2.5">
-                <span className="rounded-md bg-[#0B132B] px-2.5 py-1 font-mono text-xs font-bold text-[#38BDF8]">
+                <span className="rounded-md bg-[#2563EB] px-2.5 py-1 font-mono text-xs font-bold text-white">
                   Stage {activeStage.step}
                 </span>
-                <h3 className="text-xl font-bold text-[#0B132B]">
+                <h3
+                  className="text-xl font-bold"
+                  style={{ color: "var(--ink-strong)" }}
+                >
                   {activeStage.title}
                 </h3>
-                <span className="text-sm font-medium text-slate-500">
+                <span
+                  className="text-sm font-medium"
+                  style={{ color: "var(--ink-soft)" }}
+                >
                   · {activeStage.component}
                 </span>
               </div>
-              <p className="mt-2 text-base font-medium text-slate-800">
+              <p
+                className="mt-2 text-base font-medium"
+                style={{ color: "var(--ink)" }}
+              >
                 {activeStage.summary}
               </p>
             </div>
-            <span className="rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-3.5 py-1 font-mono text-xs font-semibold text-[#059669]">
+            <span className="rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-3.5 py-1 font-mono text-xs font-semibold text-[#10B981]">
               {activeStage.outputBadge}
             </span>
           </div>
-          <p className="mt-4 max-w-4xl text-sm leading-relaxed text-slate-600">
+          <p
+            className="mt-4 max-w-4xl text-sm leading-relaxed"
+            style={{ color: "var(--ink-soft)" }}
+          >
             {activeStage.detail}
           </p>
         </div>
