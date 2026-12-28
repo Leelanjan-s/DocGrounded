@@ -55,7 +55,7 @@ export function CustomSolutionSection() {
   return (
     <section
       id="custom-enterprise"
-      className="border-b border-slate-200 bg-white py-20"
+      className="border-b border-[#0B132B]/10 bg-[#FAF4EC] py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
@@ -78,7 +78,7 @@ export function CustomSolutionSection() {
               {CUSTOM_EXAMPLES.map((example) => (
                 <div
                   key={example}
-                  className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-medium text-[#0B132B]"
+                  className="flex items-center gap-2.5 rounded-xl border border-[#0B132B]/12 bg-[#FFFDF9] px-3.5 py-2.5 text-sm font-medium text-[#0B132B]"
                 >
                   <span className="h-2 w-2 shrink-0 rounded-full bg-[#10B981]" />
                   <span>{example}</span>
@@ -94,7 +94,7 @@ export function CustomSolutionSection() {
           </div>
 
           {/* Right: Configurable Mailto Enquiry Form (no invented backend) */}
-          <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 shadow-sm sm:p-8 lg:col-span-7">
+          <div className="rounded-2xl border border-[#0B132B]/15 bg-[#FFFDF9] p-6 shadow-sm sm:p-8 lg:col-span-7">
             <h3 className="text-xl font-bold text-[#0B132B]">
               Request a Custom Enterprise Solution
             </h3>

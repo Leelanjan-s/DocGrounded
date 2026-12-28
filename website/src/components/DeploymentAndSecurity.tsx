@@ -59,7 +59,7 @@ export function DeploymentAndSecurity() {
     <>
       <section
         id="deployment"
-        className="border-b border-slate-200 bg-[#F8FAFC] py-20"
+        className="border-b border-[#0B132B]/10 bg-[#FFFDF9] py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
@@ -80,7 +80,7 @@ export function DeploymentAndSecurity() {
             {DEPLOYMENT_OPTIONS.map((opt) => (
               <div
                 key={opt.name}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                className="rounded-2xl border border-[#0B132B]/12 bg-[#FAF4EC] p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-base font-bold text-[#0B132B]">
@@ -101,7 +101,7 @@ export function DeploymentAndSecurity() {
         </div>
       </section>
 
-      <section className="border-b border-slate-200 bg-white py-20">
+      <section className="border-b border-[#0B132B]/10 bg-[#FAF4EC] py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-widest text-[#059669]">
@@ -121,7 +121,7 @@ export function DeploymentAndSecurity() {
             {SECURITY_CONTROLS.map((ctrl) => (
               <div
                 key={ctrl.title}
-                className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6"
+                className="rounded-2xl border border-[#0B132B]/12 bg-[#FFFDF9] p-6"
               >
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-[#10B981]" />

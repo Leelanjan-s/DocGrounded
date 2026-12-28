@@ -81,7 +81,7 @@ const FEATURES = [
 export function ProblemsAndFeatures() {
   return (
     <>
-      <section className="border-b border-slate-200 bg-[#F8FAFC] py-20">
+      <section className="border-b border-[#0B132B]/10 bg-[#FAF4EC] py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
@@ -96,7 +96,7 @@ export function ProblemsAndFeatures() {
             {PROBLEMS.map((item) => (
               <div
                 key={item.problem}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+                className="rounded-2xl border border-[#0B132B]/12 bg-[#FFFDF9] p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
                   <span className="rounded-md bg-slate-100 px-2.5 py-1 text-slate-600 line-through decoration-slate-400">
@@ -118,7 +118,7 @@ export function ProblemsAndFeatures() {
         </div>
       </section>
 
-      <section id="features" className="border-b border-slate-200 bg-white py-20">
+      <section id="features" className="border-b border-[#0B132B]/10 bg-[#FFFDF9] py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
@@ -133,7 +133,7 @@ export function ProblemsAndFeatures() {
             {FEATURES.map((feat) => (
               <div
                 key={feat.title}
-                className="flex flex-col rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5 transition-colors hover:border-[#2563EB]/40 hover:bg-white"
+                className="flex flex-col rounded-2xl border border-[#0B132B]/12 bg-[#FAF4EC] p-5 transition-all hover:-translate-y-0.5 hover:border-[#2563EB]/40 hover:bg-white hover:shadow-sm"
               >
                 <span className="w-fit rounded-md border border-[#2563EB]/20 bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#2563EB]">
                   {feat.tag}

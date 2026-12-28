@@ -84,7 +84,7 @@ export function HeroSection() {
           </div>
 
           {/* Grounded verification preview card */}
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 animate-float-slow">
             <div className="rounded-2xl border border-white/15 bg-[#0B132B]/95 p-6 shadow-2xl">
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <div>

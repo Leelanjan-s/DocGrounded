@@ -33,7 +33,7 @@ export function DocsAndFooter() {
     <>
       <section
         id="documentation"
-        className="border-b border-slate-200 bg-[#F8FAFC] py-20"
+        className="border-b border-[#0B132B]/10 bg-[#FFFDF9] py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
@@ -52,7 +52,7 @@ export function DocsAndFooter() {
                 href={doc.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:border-[#2563EB]/50 hover:shadow-md"
+                className="group flex flex-col justify-between rounded-2xl border border-[#0B132B]/12 bg-[#FAF4EC] p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#2563EB]/50 hover:shadow-md"
               >
                 <div>
                   <h3 className="text-base font-bold text-[#0B132B] group-hover:text-[#2563EB]">

@@ -100,7 +100,7 @@ export function WorkflowPipeline() {
   const activeStage = STAGES.find((s) => s.id === activeId) ?? STAGES[0];
 
   return (
-    <section className="border-b border-slate-200 bg-white py-20">
+    <section className="border-b border-[#0B132B]/10 bg-[#FAF4EC] py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
@@ -127,14 +127,14 @@ export function WorkflowPipeline() {
                 onClick={() => setActiveId(stage.id)}
                 className={`group relative flex flex-col items-start rounded-xl border p-3.5 text-left transition-all ${
                   isSelected
-                    ? "border-[#2563EB] bg-[#EFF6FF] shadow-sm ring-1 ring-[#2563EB]"
-                    : "border-slate-200 bg-slate-50/70 hover:border-slate-300 hover:bg-white"
+                    ? "border-[#2563EB] bg-[#0B132B] text-white shadow-md ring-1 ring-[#2563EB] -translate-y-0.5"
+                    : "border-[#0B132B]/12 bg-[#FFFDF9] hover:border-[#0B132B]/30 hover:-translate-y-0.5"
                 }`}
               >
                 <div className="flex w-full items-center justify-between">
                   <span
                     className={`font-mono text-xs font-bold ${
-                      isSelected ? "text-[#2563EB]" : "text-slate-400"
+                      isSelected ? "text-[#38BDF8]" : "text-slate-400"
                     }`}
                   >
                     {stage.step}
@@ -148,10 +148,10 @@ export function WorkflowPipeline() {
                     </span>
                   )}
                 </div>
-                <span className="mt-2 text-sm font-bold text-[#0B132B]">
+                <span className={`mt-2 text-sm font-bold ${isSelected ? "text-white" : "text-[#0B132B]"}`}>
                   {stage.title}
                 </span>
-                <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500">
+                <span className={`mt-1 line-clamp-2 text-[11px] leading-snug ${isSelected ? "text-slate-300" : "text-slate-500"}`}>
                   {stage.component}
                 </span>
               </button>
@@ -160,7 +160,7 @@ export function WorkflowPipeline() {
         </div>
 
         {/* Active stage detail panel */}
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 sm:p-8">
+        <div className="mt-6 rounded-2xl border border-[#0B132B]/15 bg-[#FFFDF9] p-6 shadow-sm sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2.5">

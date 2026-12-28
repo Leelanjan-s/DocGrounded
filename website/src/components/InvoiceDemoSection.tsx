@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import Image from "next/image";
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 interface ScreenshotItem {
   id: string;
   label: string;
@@ -19,7 +21,7 @@ const SCREENSHOTS: ScreenshotItem[] = [
     title: "Per-user Documents & Review Queue",
     caption:
       "Actual Next.js UI showing classification, confidence scores, processing status, Re-read triggers, and Audit Extract actions.",
-    src: "/screenshots/documents-table.jpg",
+    src: `${BASE_PATH}/screenshots/documents-table.jpg`,
     alt: "DocGrounded All Documents table showing Invoice and Resume rows with confidence scores and actions",
   },
   {
@@ -28,7 +30,7 @@ const SCREENSHOTS: ScreenshotItem[] = [
     title: "Split-View Image OCR & Supporting Chunks",
     caption:
       "Side-by-side JPEG invoice preview alongside extracted metadata fields and pgvector supporting chunk citations.",
-    src: "/screenshots/invoice-review.jpg",
+    src: `${BASE_PATH}/screenshots/invoice-review.jpg`,
     alt: "DocGrounded split view displaying an invoice image alongside extracted metadata fields",
   },
   {
@@ -37,7 +39,7 @@ const SCREENSHOTS: ScreenshotItem[] = [
     title: "PDF Preview & Human-in-the-Loop Audit",
     caption:
       "Built-in authenticated PDF viewer paired with editable fields, auditing comments, and Reject / Save Changes / Approve controls.",
-    src: "/screenshots/pdf-audit.jpg",
+    src: `${BASE_PATH}/screenshots/pdf-audit.jpg`,
     alt: "DocGrounded PDF audit view with commercial invoice preview and human review controls",
   },
 ];
@@ -94,7 +96,7 @@ export function InvoiceDemoSection() {
   return (
     <section
       id="invoice-demo"
-      className="border-b border-slate-200 bg-[#F8FAFC] py-20"
+      className="border-b border-[#0B132B]/10 bg-[#FAF4EC] py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
@@ -112,7 +114,7 @@ export function InvoiceDemoSection() {
         </div>
 
         {/* Genuine Screenshots Gallery */}
-        <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        <div className="mt-10 rounded-2xl border border-[#0B132B]/12 bg-[#FFFDF9] p-4 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
             <div className="flex flex-wrap gap-2" role="tablist" aria-label="Application screenshots">
               {SCREENSHOTS.map((shot) => {
@@ -153,7 +155,7 @@ export function InvoiceDemoSection() {
         </div>
 
         {/* Interactive Invoice Processing Demonstration */}
-        <div className="mt-12 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="mt-12 rounded-2xl border border-[#0B132B]/12 bg-[#FFFDF9] p-6 shadow-sm sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
             <div>
               <span className="rounded-md bg-[#10B981]/10 px-2.5 py-1 font-mono text-xs font-semibold text-[#059669]">
@@ -185,7 +187,7 @@ export function InvoiceDemoSection() {
             <div className="lg:col-span-5">
               <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-3">
                 <Image
-                  src="/screenshots/sample-invoice.jpg"
+                  src={`${BASE_PATH}/screenshots/sample-invoice.jpg`}
                   alt="Sample invoice document showing Brand Name, Invoice# 52148, Date 01/02/2020, and Total $220.00"
                   width={800}
                   height={800}

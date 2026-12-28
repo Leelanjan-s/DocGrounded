@@ -40,9 +40,39 @@
   animation: pulseRing 2.8s ease-in-out infinite;
 }
 
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.55s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-dash-flow,
-  .animate-pulse-ring {
+  .animate-pulse-ring,
+  .animate-float-slow,
+  .animate-fade-up {
     animation: none !important;
   }
 }

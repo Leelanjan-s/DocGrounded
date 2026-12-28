@@ -43,7 +43,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} scroll-smooth`}>
-      <body className="bg-[#F8FAFC] text-[#0B132B] font-sans antialiased selection:bg-[#2563EB]/20 selection:text-[#0B132B]">
+      <body className="bg-[#FAF4EC] text-[#0B132B] font-sans antialiased selection:bg-[#2563EB]/20 selection:text-[#0B132B]">
         {children}
       </body>
     </html>

@@ -16,13 +16,13 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#070D1D]/95 text-white backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
         <a
           href="#"
-          className="flex items-center gap-2.5 text-[#0B132B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-lg"
+          className="flex items-center gap-2.5 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] rounded-lg"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B132B] text-white shadow-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-[#111C38] text-white shadow-sm">
             <svg
               width="20"
               height="20"
@@ -51,10 +51,10 @@ export function Navbar() {
             </svg>
           </span>
           <span className="flex flex-col leading-none">
-            <span className="text-base font-bold tracking-tight text-[#0B132B]">
+            <span className="text-base font-bold tracking-tight text-white">
               {SITE_CONFIG.brandName}
             </span>
-            <span className="text-[11px] font-medium text-slate-500">
+            <span className="text-[11px] font-medium text-slate-400">
               {SITE_CONFIG.tagline}
             </span>
           </span>
@@ -68,7 +68,7 @@ export function Navbar() {
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-slate-600 transition-colors hover:text-[#0B132B] focus:outline-none focus-visible:text-[#2563EB]"
+              className="text-sm font-medium text-slate-300 transition-colors hover:text-white focus:outline-none focus-visible:text-[#38BDF8]"
             >
               {link.label}
             </a>
@@ -80,7 +80,7 @@ export function Navbar() {
             href={SITE_CONFIG.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-[#0B132B] transition-colors hover:bg-slate-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/10"
           >
             GitHub
           </a>
@@ -98,7 +98,7 @@ export function Navbar() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav"
           aria-label="Toggle navigation menu"
-          className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
+          className="inline-flex items-center justify-center rounded-lg border border-white/20 p-2 text-slate-200 hover:bg-white/10 lg:hidden"
         >
           <svg
             width="22"
@@ -129,7 +129,7 @@ export function Navbar() {
       {mobileOpen && (
         <div
           id="mobile-nav"
-          className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden"
+          className="border-t border-white/10 bg-[#0B132B] px-4 py-4 lg:hidden"
         >
           <nav
             aria-label="Mobile navigation"
@@ -140,17 +140,17 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0B132B]"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"
               >
                 {link.label}
               </a>
             ))}
-            <div className="flex flex-col gap-2 pt-3 border-t border-slate-100">
+            <div className="flex flex-col gap-2 pt-3 border-t border-white/10">
               <a
                 href={SITE_CONFIG.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg border border-slate-200 px-3 py-2 text-center text-sm font-semibold text-[#0B132B]"
+                className="rounded-lg border border-white/20 px-3 py-2 text-center text-sm font-semibold text-white"
               >
                 View on GitHub
               </a>
