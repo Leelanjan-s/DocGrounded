@@ -50,7 +50,7 @@ workflow_graph = builder.compile()
 class WorkflowOrchestrator:
     @staticmethod
     async def run_document_workflow(
-        document_id: uuid.UUID, org_id: uuid.UUID, user_id: uuid.UUID
+        document_id: uuid.UUID, user_id: uuid.UUID
     ) -> Dict[str, Any]:
         """Orchestrates the running of the LangGraph agent state machine for a document."""
         logger.info(f"Starting workflow orchestration for document {document_id}")
@@ -78,7 +78,6 @@ class WorkflowOrchestrator:
         # 2. Invoke LangGraph
         initial_state: AgentState = {
             "document_id": str(document_id),
-            "organization_id": str(org_id),
             "user_id": str(user_id),
             "raw_text": "",
             "classification": "",
@@ -93,7 +92,6 @@ class WorkflowOrchestrator:
             "confidence_rationale": "",
             "errors": [],
             "status": "processing",
-            "token_usage": [],
         }
 
         try:

@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 # Authentication
@@ -12,14 +12,11 @@ class UserLogin(BaseModel):
 
 
 class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: uuid.UUID
     email: EmailStr
-    role: str
-    organization_id: Optional[uuid.UUID] = None
     created_at: datetime
-
-    class Config:
-        from_attributes = True
 
 
 class Token(BaseModel):
@@ -35,17 +32,18 @@ class TokenRefreshRequest(BaseModel):
 
 # Document Types
 class DocumentTypeOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: uuid.UUID
     name: str
     description: Optional[str] = None
     schema_definition: Dict[str, Any]
 
-    class Config:
-        from_attributes = True
-
 
 # Documents
 class DocumentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: uuid.UUID
     name: str
     storage_path: str
@@ -58,9 +56,6 @@ class DocumentOut(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
-
 
 class DocumentUploadResponse(BaseModel):
     document_id: uuid.UUID
@@ -71,14 +66,13 @@ class DocumentUploadResponse(BaseModel):
 
 # Extracted Data
 class ExtractedDataOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     document_id: uuid.UUID
     data: Dict[str, Any]
     confidence_scores: Optional[Dict[str, Any]] = None
     field_citations: Optional[Dict[str, Any]] = None
     updated_at: datetime
-
-    class Config:
-        from_attributes = True
 
 
 # Human Review
@@ -90,19 +84,7 @@ class DocumentReviewSubmit(BaseModel):
     )
 
 
-# Metrics
-class TokenUsageDetail(BaseModel):
-    model_name: str
-    prompt_tokens: int
-    completion_tokens: int
-    cost: float
-
-
-class TokenUsageSummary(BaseModel):
-    total_cost: float
-    usage_by_model: List[TokenUsageDetail]
-
-
+# Metrics (basic counts)
 class WorkflowRunMetric(BaseModel):
     total_runs: int
     completed_runs: int

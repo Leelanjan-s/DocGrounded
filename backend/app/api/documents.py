@@ -1,5 +1,7 @@
+import csv
+import io
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import (
@@ -9,6 +11,8 @@ from fastapi import (
     File,
     Form,
     HTTPException,
+    Query,
+    Response,
     UploadFile,
     status,
 )
@@ -16,7 +20,7 @@ from loguru import logger
 from sqlalchemy import asc, desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import RoleChecker, get_current_user
+from app.api.deps import get_current_user
 from app.db.database import get_db
 from app.models.models import (
     AuditLog,
@@ -38,6 +42,30 @@ from app.workflows.orchestrator import orchestrator
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
 
+ALLOWED_EXTENSIONS = {
+    "application/pdf": "pdf",
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/tiff": "tiff",
+}
+
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+async def _get_owned_document(
+    doc_id: uuid.UUID, user_id: uuid.UUID, db: AsyncSession
+) -> Document:
+    stmt = select(Document).where(Document.id == doc_id, Document.user_id == user_id)
+    result = await db.execute(stmt)
+    doc = result.scalar_one_or_none()
+    if not doc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Document not found"
+        )
+    return doc
+
 
 @router.post(
     "/upload",
@@ -51,11 +79,16 @@ async def upload_document(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Upload a document to the object store and initiate processing agents asynchronously."""
-    # Validate file size (e.g. limit to 10MB)
+    """Upload a document to storage and initiate processing agents asynchronously."""
     max_size = 10 * 1024 * 1024  # 10MB
     file_bytes = await file.read()
     file_size = len(file_bytes)
+
+    if file_size == 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded file is empty.",
+        )
 
     if file_size > max_size:
         raise HTTPException(
@@ -63,70 +96,60 @@ async def upload_document(
             detail="File size exceeds the 10MB limit.",
         )
 
-    # Validate file type
-    allowed_mimes = ["application/pdf", "image/png", "image/jpeg", "image/tiff"]
-    if file.content_type not in allowed_mimes:
+    if file.content_type not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Unsupported file format: {file.content_type}. Allowed: PDF, PNG, JPG, TIFF",
         )
 
-    # 1. Upload to MinIO
     doc_uuid = uuid.uuid4()
-    extension = file.filename.split(".")[-1]
-    storage_path = f"raw/{current_user.organization_id}/{doc_uuid}.{extension}"
+    extension = ALLOWED_EXTENSIONS[file.content_type]
+    storage_path = f"raw/{current_user.id}/{doc_uuid}.{extension}"
 
     try:
         await storage.upload_file_bytes(storage_path, file_bytes, file.content_type)
     except Exception as e:
-        logger.error(f"MinIO storage upload failed: {e}")
+        logger.error(f"Storage upload failed: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Could not save file to S3 storage bucket",
+            detail="Could not save file to storage",
         )
 
-    # Convert string uuid to UUID object if present
     parsed_doc_type_id = None
     if doc_type_id:
         try:
             parsed_doc_type_id = uuid.UUID(doc_type_id)
         except ValueError:
-            pass
+            parsed_doc_type_id = None
 
-    # 2. Record Document in Postgres
+    safe_name = (file.filename or f"{doc_uuid}.{extension}").split("/")[-1].split("\\")[-1]
     doc = Document(
         id=doc_uuid,
-        organization_id=current_user.organization_id,
         user_id=current_user.id,
         doc_type_id=parsed_doc_type_id,
-        name=file.filename,
+        name=safe_name[:255],
         storage_path=storage_path,
         status="uploaded",
         file_size=file_size,
         mime_type=file.content_type,
-        created_at=datetime.utcnow(),
+        created_at=_utcnow(),
     )
     db.add(doc)
     await db.commit()
     await db.refresh(doc)
 
-    # 3. Queue Background LangGraph Workflow Execution
-    # We trigger the agent pipeline in the background using FastAPI BackgroundTasks
     background_tasks.add_task(
         orchestrator.run_document_workflow,
         doc_uuid,
-        current_user.organization_id,
         current_user.id,
     )
 
-    # Audit the upload activity
     audit = AuditLog(
-        organization_id=current_user.organization_id,
         user_id=current_user.id,
         action="document.upload",
         entity_type="document",
         entity_id=doc_uuid,
-        action_metadata={"filename": file.filename},
+        action_metadata={"filename": safe_name[:255]},
     )
     db.add(audit)
     await db.commit()
@@ -150,29 +173,27 @@ async def list_documents(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Retrieve documents list with filtering, sorting, and pagination."""
-    query = select(Document).where(
-        Document.organization_id == current_user.organization_id
-    )
+    """Retrieve documents owned by the current user."""
+    query = select(Document).where(Document.user_id == current_user.id)
 
     if status:
         query = query.where(Document.status == status)
     if doc_type_id:
         query = query.where(Document.doc_type_id == doc_type_id)
 
-    # Apply sorting
-    sort_column = getattr(Document, sort_by, Document.created_at)
+    allowed_sort = {"created_at", "updated_at", "name", "status", "confidence_score"}
+    sort_col_name = sort_by if sort_by in allowed_sort else "created_at"
+    sort_column = getattr(Document, sort_col_name)
     if order == "desc":
         query = query.order_by(desc(sort_column))
     else:
         query = query.order_by(asc(sort_column))
 
-    query = query.offset(offset).limit(limit)
+    query = query.offset(max(0, offset)).limit(min(max(1, limit), 100))
 
     result = await db.execute(query)
     docs = result.scalars().all()
 
-    # Load associated document types
     for doc in docs:
         if doc.doc_type_id:
             dt_stmt = select(DocumentType).where(DocumentType.id == doc.doc_type_id)
@@ -188,17 +209,8 @@ async def get_document(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Get detailed metadata for a single document."""
-    stmt = select(Document).where(
-        Document.id == id, Document.organization_id == current_user.organization_id
-    )
-    result = await db.execute(stmt)
-    doc = result.scalar_one_or_none()
-
-    if not doc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Document not found"
-        )
+    """Get detailed metadata for a single document owned by the current user."""
+    doc = await _get_owned_document(id, current_user.id, db)
 
     if doc.doc_type_id:
         dt_stmt = select(DocumentType).where(DocumentType.id == doc.doc_type_id)
@@ -215,27 +227,7 @@ async def get_document_result(
     current_user: User = Depends(get_current_user),
 ):
     """Retrieve structured data extraction and verification results."""
-    # Ensure document exists and belongs to user organization
-    doc_stmt = select(Document).where(
-        Document.id == id, Document.organization_id == current_user.organization_id
-    )
-    doc_res = await db.execute(doc_stmt)
-    doc = doc_res.scalar_one_or_none()
-
-    if not doc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Document not found"
-        )
-
-    if (
-        doc.user_id is not None
-        and doc.user_id != current_user.id
-        and current_user.role not in ("admin", "reviewer")
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not authorized to access results or citations for this document",
-        )
+    await _get_owned_document(id, current_user.id, db)
 
     stmt = select(ExtractedData).where(ExtractedData.document_id == id)
     result = await db.execute(stmt)
@@ -250,61 +242,88 @@ async def get_document_result(
     return data
 
 
+@router.get("/{id}/export")
+async def export_document_result(
+    id: uuid.UUID,
+    format: str = Query("json", pattern="^(json|csv)$"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Export extracted document fields as JSON or CSV."""
+    doc = await _get_owned_document(id, current_user.id, db)
+    stmt = select(ExtractedData).where(ExtractedData.document_id == id)
+    result = await db.execute(stmt)
+    ext = result.scalar_one_or_none()
+    if not ext:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Extraction results not yet available.",
+        )
+
+    if format == "csv":
+        buf = io.StringIO()
+        writer = csv.writer(buf)
+        writer.writerow(["field", "value", "confidence"])
+        scores = ext.confidence_scores or {}
+        for key, value in (ext.data or {}).items():
+            writer.writerow([key, value, scores.get(key, "")])
+        return Response(
+            content=buf.getvalue(),
+            media_type="text/csv",
+            headers={
+                "Content-Disposition": f'attachment; filename="{doc.id}.csv"'
+            },
+        )
+
+    return {
+        "document_id": str(doc.id),
+        "name": doc.name,
+        "status": doc.status,
+        "confidence_score": doc.confidence_score,
+        "extracted_data": ext.data,
+        "confidence_scores": ext.confidence_scores,
+        "field_citations": ext.field_citations,
+    }
+
+
 @router.post("/{id}/review", status_code=status.HTTP_200_OK)
 async def review_document(
     id: uuid.UUID,
     review_data: DocumentReviewSubmit,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(RoleChecker(allowed_roles=["admin", "reviewer"])),
+    current_user: User = Depends(get_current_user),
 ):
-    """Submit a reviewer evaluation to accept, reject, or edit extracted values."""
-    doc_stmt = select(Document).where(
-        Document.id == id, Document.organization_id == current_user.organization_id
-    )
-    doc_res = await db.execute(doc_stmt)
-    doc = doc_res.scalar_one_or_none()
+    """Approve, reject, or edit extracted values for an owned document."""
+    doc = await _get_owned_document(id, current_user.id, db)
 
-    if not doc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Document not found"
-        )
-
-    # Get existing extracted data
     ext_stmt = select(ExtractedData).where(ExtractedData.document_id == id)
     ext_res = await db.execute(ext_stmt)
     ext = ext_res.scalar_one_or_none()
 
     previous_val = ext.data if ext else {}
 
-    # Perform review updates based on action
     if review_data.action == "edited":
         if not review_data.data:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Corrected data must be provided when action is 'edited'",
             )
-        # Update JSON values
         if ext:
             ext.data = review_data.data
-            ext.updated_at = datetime.utcnow()
+            ext.updated_at = _utcnow()
         doc.status = "completed"
-        # Reset confidence to 1.0 (fully human verified)
         doc.confidence_score = 1.0
-
     elif review_data.action == "accepted":
         doc.status = "completed"
         doc.confidence_score = 1.0
-
     elif review_data.action == "rejected":
         doc.status = "failed"
-
     else:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid review action. Allowed: accepted, rejected, edited",
         )
 
-    # Save Review audit log in database
     review = Review(
         id=uuid.uuid4(),
         document_id=id,
@@ -315,13 +334,11 @@ async def review_document(
         ),
         action=review_data.action,
         comments=review_data.comments,
-        created_at=datetime.utcnow(),
+        created_at=_utcnow(),
     )
     db.add(review)
 
-    # Add audit log
     audit = AuditLog(
-        organization_id=current_user.organization_id,
         user_id=current_user.id,
         action=f"document.review.{review_data.action}",
         entity_type="document",
@@ -342,47 +359,22 @@ async def delete_document(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Delete a document and its associated records from storage and database."""
-    stmt = select(Document).where(
-        Document.id == id, Document.organization_id == current_user.organization_id
-    )
-    result = await db.execute(stmt)
-    doc = result.scalar_one_or_none()
+    """Delete an owned document and its associated records."""
+    doc = await _get_owned_document(id, current_user.id, db)
 
-    if not doc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Document not found"
-        )
+    try:
+        await rag_service.delete_document_chunks(str(id), str(current_user.id))
+    except Exception as e:
+        logger.warning(f"Failed to delete pgvector chunks for document {id}: {e}")
 
-    if (
-        doc.user_id is not None
-        and doc.user_id != current_user.id
-        and current_user.role != "admin"
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not authorized to delete this document",
-        )
-
-    # Delete indexed RAG chunks from pgvector
-    if doc.user_id is not None:
-        try:
-            await rag_service.delete_document_chunks(str(id), str(doc.user_id))
-        except Exception as e:
-            logger.warning(f"Failed to delete pgvector chunks for document {id}: {e}")
-
-    # Delete from S3 storage if possible
     try:
         await storage.delete_file(doc.storage_path)
     except Exception as e:
-        logger.warning(f"Failed to delete S3 file {doc.storage_path}: {e}")
+        logger.warning(f"Failed to delete storage file {doc.storage_path}: {e}")
 
-    # Delete database record (cascading takes care of workflow runs, extracted data, reviews)
     await db.delete(doc)
 
-    # Audit log
     audit = AuditLog(
-        organization_id=current_user.organization_id,
         user_id=current_user.id,
         action="document.delete",
         entity_type="document",
@@ -396,21 +388,16 @@ async def delete_document(
 
 
 @router.get("/{id}/file")
-async def get_document_file(id: uuid.UUID, db: AsyncSession = Depends(get_db)):
-    """Retrieve the original document file bytes for rendering."""
-    stmt = select(Document).where(Document.id == id)
-    result = await db.execute(stmt)
-    doc = result.scalar_one_or_none()
-
-    if not doc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Document not found"
-        )
+async def get_document_file(
+    id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Retrieve the original document file bytes for the owning user."""
+    doc = await _get_owned_document(id, current_user.id, db)
 
     try:
         file_bytes = await storage.download_file_bytes(doc.storage_path)
-        from fastapi import Response
-
         return Response(content=file_bytes, media_type=doc.mime_type)
     except Exception as e:
         logger.error(f"Failed to fetch file from storage: {e}")
