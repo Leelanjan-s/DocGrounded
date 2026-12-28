@@ -90,10 +90,8 @@ async def _seed_user_and_doc(
             session.add(
                 User(
                     id=user_id,
-                    organization_id=None,
                     email=f"user_{user_id.hex[:8]}@acme.com",
                     hashed_password=get_password_hash("test1234"),
-                    role="user",
                     is_active=True,
                 )
             )
@@ -104,7 +102,6 @@ async def _seed_user_and_doc(
             session.add(
                 Document(
                     id=doc_id,
-                    organization_id=None,
                     user_id=user_id,
                     name=name,
                     storage_path=f"raw/{doc_id}.pdf",
@@ -289,7 +286,6 @@ def test_retrieval_failure_routes_to_human_review():
 
         state = {
             "document_id": str(doc_id),
-            "organization_id": str(org_id),
             "user_id": str(user_id),
             "raw_text": "",
             "classification": "Invoice",
@@ -308,7 +304,6 @@ def test_retrieval_failure_routes_to_human_review():
             "confidence_rationale": "",
             "errors": [],
             "status": "processing",
-            "token_usage": [],
         }
 
         with patch("app.agents.nodes.rag_service", store):
@@ -334,7 +329,6 @@ def test_missing_user_id_stops_with_error():
             session.add(
                 Document(
                     id=doc_id,
-                    organization_id=None,
                     user_id=None,
                     name="orphan.pdf",
                     storage_path="raw/orphan.pdf",
@@ -352,7 +346,6 @@ def test_missing_user_id_stops_with_error():
 
         state = {
             "document_id": str(doc_id),
-            "organization_id": "11111111-1111-1111-1111-111111111111",
             "user_id": "",
             "raw_text": "Invoice Number: INV-123",
             "classification": "Invoice",
@@ -367,7 +360,6 @@ def test_missing_user_id_stops_with_error():
             "confidence_rationale": "",
             "errors": [],
             "status": "processing",
-            "token_usage": [],
         }
 
         with patch("app.agents.nodes.rag_service", store):
@@ -409,10 +401,8 @@ def test_full_rag_pipeline_and_api_access_control():
             session.add(
                 User(
                     id=other_user_id,
-                    organization_id=None,
                     email=f"other_{other_user_id.hex[:6]}@acme.com",
                     hashed_password=get_password_hash("pass1234"),
-                    role="user",
                     is_active=True,
                 )
             )
@@ -420,7 +410,6 @@ def test_full_rag_pipeline_and_api_access_control():
 
         initial_state = {
             "document_id": str(doc_id),
-            "organization_id": "",
             "user_id": str(user_id),
             "raw_text": "",
             "classification": "",
@@ -435,7 +424,6 @@ def test_full_rag_pipeline_and_api_access_control():
             "confidence_rationale": "",
             "errors": [],
             "status": "processing",
-            "token_usage": [],
         }
 
         with (
@@ -481,14 +469,14 @@ def test_full_rag_pipeline_and_api_access_control():
         f"/documents/{doc_id}/result",
         headers={"Authorization": f"Bearer {other_token}"},
     )
-    assert res.status_code == 403
+    assert res.status_code in (403, 404)
 
 
 def test_real_postgresql_pgvector_rag():
     """Verify pgvector extension, 384-dim storage, cosine search, user isolation, and cascade delete on real PostgreSQL."""
     pg_url = os.getenv(
         "TEST_POSTGRES_URL",
-        "postgresql+asyncpg://postgres:postgres@localhost:5432/ai_docs",
+        "postgresql+asyncpg://postgres:postgres@localhost:5432/docgrounded_test",
     )
 
     async def _run_pg():

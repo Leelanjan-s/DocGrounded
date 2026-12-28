@@ -4,63 +4,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
 from app.db.database import get_db
-from app.models.models import AgentExecution, Document, TokenUsage, User, WorkflowRun
-from app.schemas.schemas import TokenUsageDetail, TokenUsageSummary, WorkflowRunMetric
+from app.models.models import AgentExecution, Document, User, WorkflowRun
+from app.schemas.schemas import WorkflowRunMetric
 
-router = APIRouter(prefix="/metrics", tags=["Metrics Dashboard"])
-
-
-@router.get("/token-usage", response_model=TokenUsageSummary)
-async def get_token_usage_metrics(
-    db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
-):
-    """Retrieve summarized model token usages and running costs for the organization."""
-    # Query aggregated cost and counts grouped by model_name
-    query = (
-        select(
-            TokenUsage.model_name,
-            func.sum(TokenUsage.prompt_tokens).label("prompt_tokens"),
-            func.sum(TokenUsage.completion_tokens).label("completion_tokens"),
-            func.sum(TokenUsage.cost).label("cost"),
-        )
-        .where(TokenUsage.organization_id == current_user.organization_id)
-        .group_by(TokenUsage.model_name)
-    )
-
-    result = await db.execute(query)
-    rows = result.all()
-
-    usage_details = []
-    total_cost = 0.0
-
-    for r in rows:
-        cost = float(r.cost)
-        total_cost += cost
-        usage_details.append(
-            TokenUsageDetail(
-                model_name=r.model_name,
-                prompt_tokens=int(r.prompt_tokens or 0),
-                completion_tokens=int(r.completion_tokens or 0),
-                cost=cost,
-            )
-        )
-
-    return TokenUsageSummary(
-        total_cost=round(total_cost, 4), usage_by_model=usage_details
-    )
+router = APIRouter(prefix="/metrics", tags=["Metrics"])
 
 
 @router.get("/workflows", response_model=WorkflowRunMetric)
 async def get_workflow_metrics(
     db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
-    """Retrieve throughput volumes, success ratios, and average latency metrics for document processing runs."""
-    # 1. Volume and Status counts
-    # Fetch all workflows for documents belonging to this organization
+    """Retrieve basic document processing counts and average latency for the current user."""
     wf_stmt = (
         select(WorkflowRun.status, func.count(WorkflowRun.id).label("count"))
         .join(Document, Document.id == WorkflowRun.document_id)
-        .where(Document.organization_id == current_user.organization_id)
+        .where(Document.user_id == current_user.id)
         .group_by(WorkflowRun.status)
     )
 
@@ -74,13 +32,12 @@ async def get_workflow_metrics(
         status_counts[r.status] = int(r.count or 0)
         total_runs += int(r.count or 0)
 
-    # 2. Average Latency (calculated from successfully finished AgentExecutions)
     latency_stmt = (
         select(func.avg(AgentExecution.latency_ms).label("avg_latency"))
         .join(WorkflowRun, WorkflowRun.id == AgentExecution.workflow_run_id)
         .join(Document, Document.id == WorkflowRun.document_id)
         .where(
-            Document.organization_id == current_user.organization_id,
+            Document.user_id == current_user.id,
             AgentExecution.status == "success",
         )
     )

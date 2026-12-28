@@ -10,7 +10,7 @@ import pytest
 from app.core.security import get_password_hash
 from app.db.database import get_db
 from app.main import app
-from app.models.models import Base, DocumentType, Organization, User
+from app.models.models import Base, DocumentType, User
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 # SQLite in-memory async database URL
@@ -50,19 +50,11 @@ def setup_test_db():
             await conn.run_sync(Base.metadata.create_all)
 
         async with TestingSessionLocal() as session:
-            # Seed Org
-            org = Organization(name="Test Org")
-            session.add(org)
-            await session.commit()
-            await session.refresh(org)
-
             # Seed User
             user = User(
                 id=uuid.UUID("77777777-7777-7777-7777-777777777777"),
-                organization_id=org.id,
                 email="test@acme.com",
                 hashed_password=get_password_hash("test1234"),
-                role="admin",
                 is_active=True,
             )
             session.add(user)
@@ -70,7 +62,6 @@ def setup_test_db():
             # Seed Document Type
             doc_type = DocumentType(
                 id=uuid.UUID("11111111-1111-1111-1111-111111111111"),
-                organization_id=org.id,
                 name="Invoice",
                 schema_definition={
                     "fields": [

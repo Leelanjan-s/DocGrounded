@@ -3,7 +3,6 @@ from typing import Any, Dict, List, Optional, TypedDict
 
 class AgentState(TypedDict):
     document_id: str
-    organization_id: str
     user_id: str
     raw_text: Optional[str]
     classification: Optional[str]
@@ -20,6 +19,3 @@ class AgentState(TypedDict):
     confidence_rationale: Optional[str]
     errors: List[str]
     status: str  # processing, review_needed, completed, failed
-    token_usage: List[
-        Dict[str, Any]
-    ]  # [{"model": str, "prompt_tokens": int, "completion_tokens": int, "cost": float}]

@@ -40,12 +40,7 @@ async def login(
             detail="User account is deactivated",
         )
 
-    # Token payload
-    user_data = {
-        "sub": user.email,
-        "role": user.role,
-        "org_id": str(user.organization_id) if user.organization_id else None,
-    }
+    user_data = {"sub": user.email}
 
     access_token = create_access_token(data=user_data)
     refresh_token = create_refresh_token(data=user_data)
@@ -60,9 +55,7 @@ async def login(
         max_age=7 * 24 * 3600,  # 7 days
     )
 
-    # Audit login action
     audit = AuditLog(
-        organization_id=user.organization_id,
         user_id=user.id,
         action="user.login",
         entity_type="user",
@@ -127,12 +120,7 @@ async def refresh(
             detail="User account is deactivated",
         )
 
-    # Generate new tokens
-    user_data = {
-        "sub": user.email,
-        "role": user.role,
-        "org_id": str(user.organization_id) if user.organization_id else None,
-    }
+    user_data = {"sub": user.email}
     new_access_token = create_access_token(data=user_data)
     new_refresh_token = create_refresh_token(data=user_data)
 

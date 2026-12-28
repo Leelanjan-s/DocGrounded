@@ -25,7 +25,6 @@ def test_login_success():
     assert "access_token" in data
     assert "refresh_token" in data
     assert data["user"]["email"] == "test@acme.com"
-    assert data["user"]["role"] == "admin"
 
 
 def test_login_invalid_credentials():
@@ -93,5 +92,117 @@ def test_document_upload_authorized(mock_upload):
 
 def test_metrics_unauthorized():
     """Test metrics access is blocked for unauthenticated requests."""
-    response = client.get("/metrics/token-usage")
+    response = client.get("/metrics/workflows")
     assert response.status_code == 401
+
+
+def test_export_json_and_csv():
+    """Test exporting extracted document data as JSON and CSV."""
+    import asyncio
+    import uuid
+    import app.db.database as db_module
+    from app.models.models import Document, ExtractedData
+
+    doc_id = uuid.uuid4()
+    user_id = uuid.UUID("77777777-7777-7777-7777-777777777777")
+
+    async def _seed():
+        async with db_module.async_session_maker() as session:
+            session.add(
+                Document(
+                    id=doc_id,
+                    user_id=user_id,
+                    name="export_invoice.pdf",
+                    storage_path=f"raw/{user_id}/{doc_id}.pdf",
+                    status="completed",
+                    file_size=100,
+                    mime_type="application/pdf",
+                    confidence_score=0.95,
+                )
+            )
+            session.add(
+                ExtractedData(
+                    document_id=doc_id,
+                    data={"invoice_number": "INV-100", "amount": 50.0},
+                    confidence_scores={"invoice_number": 0.95, "amount": 0.95},
+                )
+            )
+            await session.commit()
+
+    asyncio.new_event_loop().run_until_complete(_seed())
+
+    login_response = client.post(
+        "/auth/login", json={"email": "test@acme.com", "password": "test1234"}
+    )
+    token = login_response.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    res_json = client.get(f"/documents/{doc_id}/export?format=json", headers=headers)
+    assert res_json.status_code == 200
+    assert res_json.json()["extracted_data"]["invoice_number"] == "INV-100"
+
+    res_csv = client.get(f"/documents/{doc_id}/export?format=csv", headers=headers)
+    assert res_csv.status_code == 200
+    assert "text/csv" in res_csv.headers["content-type"]
+    assert "invoice_number,INV-100,0.95" in res_csv.text
+
+
+def test_unsupported_doc_type_returns_other_and_review_needed():
+    """Unsupported document types must classify as 'other' and route to 'review_needed'."""
+    import asyncio
+    import uuid
+    import app.db.database as db_module
+    from app.models.models import Document, WorkflowRun
+    from app.tests.test_rag import _make_store
+    from app.workflows.orchestrator import workflow_graph
+
+    doc_id = uuid.uuid4()
+    user_id = uuid.UUID("77777777-7777-7777-7777-777777777777")
+
+    async def _seed():
+        async with db_module.async_session_maker() as session:
+            session.add(
+                Document(
+                    id=doc_id,
+                    user_id=user_id,
+                    name="medical_lab_report.pdf",
+                    storage_path=f"raw/{user_id}/{doc_id}.pdf",
+                    status="processing",
+                    file_size=100,
+                    mime_type="application/pdf",
+                )
+            )
+            session.add(WorkflowRun(document_id=doc_id, status="running"))
+            await session.commit()
+
+        state = {
+            "document_id": str(doc_id),
+            "user_id": str(user_id),
+            "raw_text": "",
+            "classification": "",
+            "chunks": [],
+            "retrieved_context": {},
+            "field_citations": {},
+            "retrieval_failed": False,
+            "retrieval_error": None,
+            "extracted_data": {},
+            "validation_results": {},
+            "confidence_score": 0.0,
+            "confidence_rationale": "",
+            "errors": [],
+            "status": "processing",
+        }
+        store = _make_store()
+        with (
+            patch("app.agents.nodes.rag_service", store),
+            patch(
+                "app.agents.nodes.storage.download_file_bytes",
+                return_value=b"METROPOLITAN CLINIC\nPatient Report\nDiagnosis: Mild Influenza",
+            ),
+        ):
+            return await workflow_graph.ainvoke(state)
+
+    final_state = asyncio.new_event_loop().run_until_complete(_seed())
+    assert final_state["classification"] == "other"
+    assert final_state["status"] == "review_needed"
+    assert final_state["extracted_data"] == {}

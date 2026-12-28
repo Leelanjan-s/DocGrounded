@@ -76,24 +76,18 @@ export default function Home() {
   const [reviewComment, setReviewComment] = useState<string>("");
   const [isSubmittingReview, setIsSubmittingReview] = useState<boolean>(false);
   const [ocrTextFilter, setOcrTextFilter] = useState<string>("");
-  const [leftPanelTab, setLeftPanelTab] = useState<"ocr" | "json">("ocr");
+  const [leftPanelTab, setLeftPanelTab] = useState<"ocr" | "json" | "document">("ocr");
 
   // Base API endpoint URL
   const API_BASE = "http://localhost:8000";
 
-  // Mock initial data seeds for Demo fallback
+  // Mock initial data seeds for Demo fallback (Community types only)
   const MOCK_OCR_TEMPLATES = {
     invoice: "ACME Supplies LLC\nInvoice Number: INV-2026-987\nDate: 2026-06-05\nAmount Due: $120.50\nSubtotal: $120.50\nTax: $0.00\nTotal: $120.50",
     receipt: "COFFEE DELIGHT #441\nDate: 2026-06-05 14:32\nTRANS: 98172635\n1 LATTE MACCHIATO - $4.75\n1 BLUEBERRY MUFFIN - $3.50\n1 BOTTLED WATER - $2.25\nTOTAL: $11.35",
-    statement: "GLOBE TRUST BANK\nAccount: 1234-5678-9012\nStarting Balance: $5,000.00\nEnding Balance: $5,450.00\nStatement Period: May 1 to May 31, 2026",
     contract: "SOFTWARE LICENSE AGREEMENT\nEffective Date: 2026-06-05\nParties: Acme Corp, GlobeTech Solutions\nTotal Value: $15,000.00",
     "purchase order": "ACME CORP - PURCHASE ORDER\nPO Number: PO-2026-441\nPO Date: 2026-06-05\nVendor: Office Depot Supply\nTotal PO Amount: $1,400.00",
-    certificate: "CERTIFICATE OF COMPLETION\nThis is to certify that Leelanjan S has successfully completed the\nData Science Program.\nIssued on: 2026-06-05\nIssued by: PaceWisdom AI Academy\nDirector Signatory: Dr. Alice Johnson",
-    passport: "REPUBLIC OF INDIA PASSPORT\nPassport Number: L1234567\nGiven Name: JOHN DOE\nNationality: INDIAN\nDate of Birth: 12/04/1998\nDate of Expiry: 12/04/2036",
-    resume: "John Doe\nEmail: john.doe@email.com\nSkills: Python, TensorFlow, SQLAlchemy\nEducation: Bachelor of Science in AI (National University)\nExperience: 2 Years as Junior ML Engineer at TechCorp",
-    "driving license": "DRIVING LICENSE\nLicense Number: DL-9928371\nFull Name: LEELANJAN S\nDate of Birth: 12/04/1998\nAddress: 123 MG Road, Bangalore, India\nExpiry Date: 12/04/2036",
-    "medical report": "METROPOLITAN CLINIC\nPatient Report\nPatient Name: Jane Smith\nAge: 28\nDate: 2026-06-05\nDiagnosis: Mild Influenza\nAttending Doctor: Dr. Robert Carter",
-    marksheet: "BOARD OF SECONDARY EDUCATION\nAcademic Marksheet\nStudent Name: Leelanjan S\nRoll Number: DS-2026-004\nInstitution: National University\nTotal Marks: 450\nGrade: A+"
+    resume: "John Doe\nEmail: john.doe@email.com\nSkills: Python, TensorFlow, SQLAlchemy\nEducation: Bachelor of Science in AI (National University)\nExperience: 2 Years as Junior ML Engineer at TechCorp"
   };
 
   const mockDocuments: Document[] = [];
@@ -347,19 +341,14 @@ export default function Home() {
         
         // Append a new document mock
         const newId = uuidv4();
-        let classif = "Invoice";
+        let classif = "other";
         const fn = file.name.toLowerCase();
         
-        if (fn.includes("receipt")) classif = "Receipt";
-        else if (fn.includes("statement") || fn.includes("bank")) classif = "Bank Statement";
+        if (fn.includes("invoice")) classif = "Invoice";
+        else if (fn.includes("receipt")) classif = "Receipt";
         else if (fn.includes("contract") || fn.includes("agreement")) classif = "Contract";
         else if (fn.includes("po") || fn.includes("purchase")) classif = "Purchase Order";
-        else if (fn.includes("certificate") || fn.includes("cert")) classif = "Certificate";
-        else if (fn.includes("passport")) classif = "Passport";
         else if (fn.includes("resume") || fn.includes("cv")) classif = "Resume";
-        else if (fn.includes("license")) classif = "Driving License";
-        else if (fn.includes("medical") || fn.includes("report")) classif = "Medical Report";
-        else if (fn.includes("marksheet") || fn.includes("transcript") || fn.includes("academic")) classif = "Marksheet";
 
         const newDoc: Document = {
           id: newId,
@@ -410,16 +399,6 @@ export default function Home() {
                 };
                 fieldConf = { receipt_number: 0.85, date: 0.90, vendor_name: 0.80, total_amount: 0.00 };
                 valErrors = ["Required field 'total_amount' is missing"];
-              } else if (classif === "Bank Statement") {
-                conf = 0.65;
-                extData = {
-                  account_number: "1234-5678-9012",
-                  statement_date: "2026-05-31",
-                  starting_balance: 5000.00,
-                  ending_balance: 5450.00
-                };
-                fieldConf = { account_number: 0.88, statement_date: 0.92, starting_balance: 0.75, ending_balance: 0.65 };
-                valErrors = ["Financial summary discrepancy: ending balance does not match transactions calculation"];
               } else if (classif === "Contract") {
                 conf = 0.92;
                 extData = {
@@ -437,26 +416,6 @@ export default function Home() {
                   total_amount: 1400.00
                 };
                 fieldConf = { po_number: 0.96, po_date: 0.93, vendor_name: 0.95, total_amount: 0.94 };
-              } else if (classif === "Certificate") {
-                conf = 0.97;
-                extData = {
-                  student_name: "Leelanjan S",
-                  course_name: "Data Science Program",
-                  issue_date: "2026-06-05",
-                  organization: "PaceWisdom AI Academy",
-                  signatory: "Dr. Alice Johnson"
-                };
-                fieldConf = { student_name: 0.99, course_name: 0.98, issue_date: 0.97, organization: 0.96, signatory: 0.95 };
-              } else if (classif === "Passport") {
-                conf = 0.98;
-                extData = {
-                  passport_number: "L1234567",
-                  name: "JOHN DOE",
-                  nationality: "INDIAN",
-                  date_of_birth: "1998-04-12",
-                  expiry_date: "2036-04-12"
-                };
-                fieldConf = { passport_number: 0.99, name: 0.98, nationality: 0.99, date_of_birth: 0.97, expiry_date: 0.97 };
               } else if (classif === "Resume") {
                 conf = 0.95;
                 extData = {
@@ -467,44 +426,11 @@ export default function Home() {
                   experience: "2 Years as Junior ML Engineer"
                 };
                 fieldConf = { candidate_name: 0.98, email: 0.99, skills: 0.92, education: 0.94, experience: 0.92 };
-              } else if (classif === "Driving License") {
-                conf = 0.96;
-                extData = {
-                  license_number: "DL-9928371",
-                  full_name: "LEELANJAN S",
-                  date_of_birth: "1998-04-12",
-                  address: "123 MG Road, Bangalore, India",
-                  expiry_date: "2036-04-12"
-                };
-                fieldConf = { license_number: 0.97, full_name: 0.98, date_of_birth: 0.96, address: 0.94, expiry_date: 0.95 };
-              } else if (classif === "Medical Report") {
-                conf = 0.94;
-                extData = {
-                  patient_name: "Jane Smith",
-                  age: 28,
-                  diagnosis: "Mild Influenza",
-                  date: "2026-06-05",
-                  doctor_name: "Dr. Robert Carter"
-                };
-                fieldConf = { patient_name: 0.96, age: 0.95, diagnosis: 0.94, date: 0.93, doctor_name: 0.92 };
-              } else if (classif === "Marksheet") {
-                conf = 0.97;
-                extData = {
-                  student_name: "Leelanjan S",
-                  roll_number: "DS-2026-004",
-                  institution: "National University",
-                  total_marks: 450,
-                  grade: "A+"
-                };
-                fieldConf = { student_name: 0.99, roll_number: 0.98, institution: 0.97, total_marks: 0.96, grade: 0.95 };
               } else {
-                conf = 0.90;
-                extData = {
-                  field_1: "Dynamic Value 1",
-                  field_2: "Dynamic Value 2",
-                  field_3: "Dynamic Value 3"
-                };
-                fieldConf = { field_1: 0.90, field_2: 0.90, field_3: 0.90 };
+                conf = 0.45;
+                extData = {};
+                fieldConf = {};
+                valErrors = ["Unsupported document type; manual review required."];
               }
 
               d.status = conf < 0.80 ? "review_needed" : "completed";
@@ -770,36 +696,6 @@ export default function Home() {
                 </button>
               </div>
             </form>
-
-            <div className="mt-6 border-t border-slate-200 pt-6">
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-slate-400 font-medium">Quick Credentials</span>
-              </div>
-              <div className="mt-4 grid grid-cols-1 gap-3 text-xs text-slate-600 text-center">
-                <button 
-                  onClick={() => {
-                    setLoginEmail("reviewer@acme.com");
-                    setLoginPassword("reviewer123");
-                  }}
-                  type="button"
-                  className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 transition-all cursor-pointer text-left"
-                >
-                  <p className="font-bold text-slate-700">Reviewer (Demo Mode)</p>
-                  <p className="mt-0.5 text-[10px] text-slate-500">Email: reviewer@acme.com / PW: reviewer123</p>
-                </button>
-                <button 
-                  onClick={() => {
-                    setLoginEmail("admin@acme.com");
-                    setLoginPassword("admin123");
-                  }}
-                  type="button"
-                  className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 transition-all cursor-pointer text-left"
-                >
-                  <p className="font-bold text-slate-700">Admin (Demo Mode)</p>
-                  <p className="mt-0.5 text-[10px] text-slate-500">Email: admin@acme.com / PW: admin123</p>
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </div>
