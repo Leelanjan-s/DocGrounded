@@ -33,7 +33,14 @@ Build the standalone skill bundle (no Docker, database, or repo checkout require
 ```bash
 python3 scripts/build_skill.py
 ```
-This outputs `dist/doc-intelligence/` and `dist/doc-intelligence.zip`. Install into your agent's skills directory (for example `.agents/skills/doc-intelligence/` for Antigravity) and run:
+This outputs `dist/doc-intelligence/` and `dist/doc-intelligence.zip`. Install into your agent's skills directory (for example `.agents/skills/doc-intelligence/` for Antigravity), install the skill's Python and OCR requirements:
+```bash
+python3 -m venv .venv-skill && source .venv-skill/bin/activate
+pip install -r dist/doc-intelligence/requirements.txt
+# Also install Tesseract OCR for scanned PDFs/images:
+# macOS: brew install tesseract | Ubuntu/Debian: sudo apt-get install tesseract-ocr
+```
+Then run:
 ```bash
 python3 dist/doc-intelligence/scripts/pipeline.py doctor
 python3 dist/doc-intelligence/scripts/pipeline.py run --mode offline --input path/to/invoice.pdf
@@ -56,7 +63,7 @@ See [docs/SKILL_TESTS.md](docs/SKILL_TESTS.md) for tested vs untested agents.
 | Security fixes, Aadhaar/PAN masking, user data isolation | Yes, always | Yes |
 | Agent Skill, offline mode, bring-your-own LLM key | Yes | Pro packs later |
 
-See [ENTERPRISE.md](ENTERPRISE.md) for details.
+See [ENTERPRISE.md](ENTERPRISE.md) and [docs/FEATURE_IMPLEMENTATION_STATUS.md](docs/FEATURE_IMPLEMENTATION_STATUS.md) for the three editions (Community, Business, Enterprise), the 10 Enterprise feature modules, and custom development options.
 
 ## Architecture
 - `packages/doc_intel_core/`: Pure-Python OCR, classification, offline extraction, source-quote validation, Aadhaar/PAN masking, and deterministic confidence scoring (no web, DB, or S3 imports).
@@ -88,4 +95,4 @@ All configuration lives in `backend/.env` (see `backend/.env.example`):
 - Contributions require a DCO sign-off (`git commit -s`); see [CONTRIBUTING.md](CONTRIBUTING.md).
 - Code is licensed under [Apache-2.0](LICENSE) (see [NOTICE](NOTICE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)).
 - The **DocGrounded** name and logo are not covered by the Apache-2.0 code licence.
-- Contact: **[EMAIL]**
+- Contact: **leelanjans828@gmail.com**

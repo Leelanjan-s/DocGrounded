@@ -1,7 +1,34 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Image from "next/image";
+
+type ExtractedFieldValue = string | number | null | undefined;
+type ExtractedDataMap = Record<string, ExtractedFieldValue>;
+
+const EMPTY_DEMO_DOCS: Document[] = [];
+
+const FIELD_DESCRIPTIONS: Record<string, string> = {
+  invoice_number: "The unique invoice number identifier",
+  invoice_date: "Date of the invoice",
+  vendor_name: "Name of the merchant or vendor",
+  amount: "Total amount due",
+  receipt_number: "Unique transaction or receipt number",
+  date: "Transaction date",
+  total_amount: "Total amount paid or ordered",
+  po_number: "Unique purchase order number",
+  po_date: "Date the purchase order was generated",
+  contract_id: "Unique contract or agreement identifier",
+  parties: "Contracting parties or organizations",
+  effective_date: "Date the contract takes effect",
+  expiration_date: "Contract expiration or renewal date",
+  total_value: "Total contract value",
+  candidate_name: "Full name of the candidate",
+  email: "Contact email address",
+  skills: "Key technical or professional skills",
+  education: "Academic degrees or institutions",
+  experience: "Work history summary",
+};
 
 interface FieldCitation {
   chunk_id: string;
@@ -22,7 +49,12 @@ interface Document {
   created_at: string;
   updated_at: string;
   doc_type_name?: string;
-  extracted_data?: Record<string, any>;
+  document_type?: {
+    id: string;
+    name: string;
+    description?: string;
+  };
+  extracted_data?: ExtractedDataMap;
   validation_errors?: string[];
   field_confidences?: Record<string, number>;
   field_citations?: Record<string, FieldCitation[]>;
@@ -41,6 +73,7 @@ interface MetricSummary {
 export default function Home() {
   // Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [isHydrated, setIsHydrated] = useState<boolean>(false);
   const [userRole, setUserRole] = useState<string>("admin");
   const [userEmail, setUserEmail] = useState<string>("reviewer@acme.com");
   const [authToken, setAuthToken] = useState<string>("");
@@ -56,14 +89,6 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<string>("dashboard");
   const [apiMode, setApiMode] = useState<"api" | "demo">("demo");
   const [documents, setDocuments] = useState<Document[]>([]);
-  const [metrics, setMetrics] = useState<MetricSummary>({
-    total_runs: 0,
-    completed_runs: 0,
-    failed_runs: 0,
-    review_needed_runs: 0,
-    average_latency_ms: 0,
-    total_cost: 0.0
-  });
 
   // Upload Management
   const [uploadProgress, setUploadProgress] = useState<{ filename: string; percent: number } | null>(null);
@@ -72,11 +97,52 @@ export default function Home() {
 
   // Review & Detail View Management
   const [selectedDoc, setSelectedDoc] = useState<Document | null>(null);
-  const [editingData, setEditingData] = useState<Record<string, any>>({});
+  const [editingData, setEditingData] = useState<ExtractedDataMap>({});
   const [reviewComment, setReviewComment] = useState<string>("");
   const [isSubmittingReview, setIsSubmittingReview] = useState<boolean>(false);
   const [ocrTextFilter, setOcrTextFilter] = useState<string>("");
   const [leftPanelTab, setLeftPanelTab] = useState<"ocr" | "json" | "document">("ocr");
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  // Load authenticated blob preview for Original Doc tab in API mode
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+
+    const loadPreview = async () => {
+      if (!selectedDoc || apiMode !== "api" || !authToken) {
+        await Promise.resolve();
+        if (active) setPreviewUrl(null);
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/documents/${selectedDoc.id}/file`, {
+          headers: { "Authorization": `Bearer ${authToken}` }
+        });
+        if (res.ok) {
+          const blob = await res.blob();
+          objectUrl = URL.createObjectURL(blob);
+          if (active) {
+            setPreviewUrl(objectUrl);
+          } else {
+            URL.revokeObjectURL(objectUrl);
+          }
+        } else if (active) {
+          setPreviewUrl(null);
+        }
+      } catch {
+        if (active) setPreviewUrl(null);
+      }
+    };
+
+    void loadPreview();
+    return () => {
+      active = false;
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [selectedDoc, apiMode, authToken]);
 
   // Base API endpoint URL
   const API_BASE = "http://localhost:8000";
@@ -90,26 +156,24 @@ export default function Home() {
     resume: "John Doe\nEmail: john.doe@email.com\nSkills: Python, TensorFlow, SQLAlchemy\nEducation: Bachelor of Science in AI (National University)\nExperience: 2 Years as Junior ML Engineer at TechCorp"
   };
 
-  const mockDocuments: Document[] = [];
-
   // Try checking local connection to backend to select Mode (API or Demo fallback)
   useEffect(() => {
     const checkBackend = async () => {
       let mode: "api" | "demo" = "demo";
       try {
-        const res = await fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(1500) });
+        const res = await fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(5000) });
         if (res.status === 200 || res.status === 503) {
           console.log("Connected to local backend, using API Mode.");
           mode = "api";
         }
-      } catch (err) {
+      } catch {
         console.warn("FastAPI backend not responding, fallback to client-only Demo Mode.");
         mode = "demo";
       }
       
       setApiMode(mode);
       
-      // Load auth state from localStorage if it exists
+      // Load auth state and last active tab immediately from localStorage / hash
       const savedToken = localStorage.getItem("auth_token");
       if (savedToken) {
         setAuthToken(savedToken);
@@ -119,70 +183,61 @@ export default function Home() {
         setUserRole(savedRole);
         setUserEmail(savedEmail);
       }
+
+      const hashTab = window.location.hash.replace("#", "");
+      const validTabs = ["dashboard", "upload", "documents", "review-queue"];
+      const savedTab = localStorage.getItem("active_tab");
+      if (validTabs.includes(hashTab)) {
+        setActiveTab(hashTab);
+      } else if (savedTab && validTabs.includes(savedTab)) {
+        setActiveTab(savedTab);
+        window.history.replaceState({ tab: savedTab }, "", `#${savedTab}`);
+      }
+      setIsHydrated(true);
     };
     checkBackend();
   }, []);
 
-  // Sync documents and metrics
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    
-    if (apiMode === "demo") {
-      // Seed Demo Data if empty
-      const localDocs = localStorage.getItem("demo_docs");
-      if (!localDocs) {
-        localStorage.setItem("demo_docs", JSON.stringify(mockDocuments));
-        setDocuments(mockDocuments);
-      } else {
-        setDocuments(JSON.parse(localDocs));
-      }
-    } else {
-      // Fetch documents from REST API
-      fetchDocuments();
+  // Keep URL hash and localStorage synced with activeTab & support browser Back button
+  const navigateTab = useCallback((tab: string) => {
+    setActiveTab(tab);
+    setSelectedDoc(null);
+    localStorage.setItem("active_tab", tab);
+    if (window.location.hash !== `#${tab}`) {
+      window.history.pushState({ tab }, "", `#${tab}`);
     }
-  }, [isAuthenticated, apiMode]);
+  }, []);
 
-  // Recalculate metrics summary when documents list changes
   useEffect(() => {
-    if (documents.length === 0) {
-      setMetrics({
-        total_runs: 0,
-        completed_runs: 0,
-        failed_runs: 0,
-        review_needed_runs: 0,
-        average_latency_ms: 0,
-        total_cost: 0.0
-      });
-      return;
-    }
-    const completed = documents.filter(d => d.status === "completed").length;
-    const review = documents.filter(d => d.status === "review_needed").length;
-    const failed = documents.filter(d => d.status === "failed").length;
-    const total = documents.length;
-    
-    // Average Latency Mock
-    const totalLatency = documents.reduce((acc, curr) => acc + (curr.file_size / 100), 0) + 1200;
-    const avgLatency = Math.round(totalLatency / total);
-    
-    // Token usage cost mock
-    const cost = documents.reduce((acc, curr) => {
-      if (curr.status === "completed" || curr.status === "review_needed") {
-        return acc + 0.0015 * (curr.status === "completed" ? 1.2 : 0.8);
+    const onPopState = () => {
+      const hashTab = window.location.hash.replace("#", "");
+      const validTabs = ["dashboard", "upload", "documents", "review-queue"];
+      if (selectedDoc) {
+        setSelectedDoc(null);
+        return;
       }
-      return acc;
-    }, 0.0125);
+      if (validTabs.includes(hashTab)) {
+        setActiveTab(hashTab);
+        localStorage.setItem("active_tab", hashTab);
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [selectedDoc]);
 
-    setMetrics({
-      total_runs: total,
-      completed_runs: completed,
-      failed_runs: failed,
-      review_needed_runs: review,
-      average_latency_ms: avgLatency,
-      total_cost: parseFloat(cost.toFixed(4))
-    });
-  }, [documents]);
+  const handleLogout = useCallback(() => {
+    setIsAuthenticated(false);
+    setAuthToken("");
+    setUserRole("user");
+    setUserEmail("");
+    localStorage.removeItem("auth_token");
+    localStorage.removeItem("user_role");
+    localStorage.removeItem("user_email");
+    setActiveTab("dashboard");
+    setSelectedDoc(null);
+  }, []);
 
-  const fetchDocuments = async () => {
+  const fetchDocuments = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE}/documents`, {
         headers: { "Authorization": `Bearer ${authToken}` }
@@ -202,7 +257,9 @@ export default function Home() {
               doc.field_confidences = resData.confidence_scores;
               doc.field_citations = resData.field_citations || {};
             }
-          } catch (e) {}
+          } catch {
+            // Ignore per-document result fetch errors before result is ready
+          }
           return doc;
         }));
         setDocuments(loadedDocs);
@@ -212,7 +269,80 @@ export default function Home() {
     } catch (err) {
       console.error("Failed to fetch documents: " + err);
     }
-  };
+  }, [authToken, handleLogout]);
+
+  // Sync documents and metrics
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    if (apiMode === "demo") {
+      const timer = setTimeout(() => {
+        const localDocs = localStorage.getItem("demo_docs");
+        if (!localDocs) {
+          localStorage.setItem("demo_docs", JSON.stringify(EMPTY_DEMO_DOCS));
+          setDocuments(EMPTY_DEMO_DOCS);
+        } else {
+          setDocuments(JSON.parse(localDocs) as Document[]);
+        }
+      }, 0);
+      return () => clearTimeout(timer);
+    } else {
+      const timer = setTimeout(() => {
+        void fetchDocuments();
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [isAuthenticated, apiMode, fetchDocuments]);
+
+  // Auto-poll while any document is still uploaded or processing
+  useEffect(() => {
+    if (!isAuthenticated || apiMode !== "api") return;
+    const hasPending = documents.some(
+      (d) => d.status === "uploaded" || d.status === "processing"
+    );
+    if (!hasPending) return;
+    const pollId = setInterval(() => {
+      void fetchDocuments();
+    }, 3000);
+    return () => clearInterval(pollId);
+  }, [isAuthenticated, apiMode, documents, fetchDocuments]);
+
+  // Recalculate metrics summary when documents list changes
+  const metrics = useMemo<MetricSummary>(() => {
+    if (documents.length === 0) {
+      return {
+        total_runs: 0,
+        completed_runs: 0,
+        failed_runs: 0,
+        review_needed_runs: 0,
+        average_latency_ms: 0,
+        total_cost: 0.0
+      };
+    }
+    const completed = documents.filter(d => d.status === "completed").length;
+    const review = documents.filter(d => d.status === "review_needed").length;
+    const failed = documents.filter(d => d.status === "failed").length;
+    const total = documents.length;
+
+    const totalLatency = documents.reduce((acc, curr) => acc + (curr.file_size / 100), 0) + 1200;
+    const avgLatency = Math.round(totalLatency / total);
+
+    const cost = documents.reduce((acc, curr) => {
+      if (curr.status === "completed" || curr.status === "review_needed") {
+        return acc + 0.0015 * (curr.status === "completed" ? 1.2 : 0.8);
+      }
+      return acc;
+    }, 0.0125);
+
+    return {
+      total_runs: total,
+      completed_runs: completed,
+      failed_runs: failed,
+      review_needed_runs: review,
+      average_latency_ms: avgLatency,
+      total_cost: parseFloat(cost.toFixed(4))
+    };
+  }, [documents]);
 
   // Login handler
   const handleLogin = async (e: React.FormEvent) => {
@@ -268,24 +398,12 @@ export default function Home() {
           const err = await res.json();
           setLoginError(err.detail || "Authentication failed.");
         }
-      } catch (err) {
+      } catch {
         setLoginError("Could not connect to authentication servers.");
       } finally {
         setIsLoggingIn(false);
       }
     }
-  };
-
-  const handleLogout = () => {
-    setIsAuthenticated(false);
-    setAuthToken("");
-    setUserRole("user");
-    setUserEmail("");
-    localStorage.removeItem("auth_token");
-    localStorage.removeItem("user_role");
-    localStorage.removeItem("user_email");
-    setActiveTab("dashboard");
-    setSelectedDoc(null);
   };
 
   // Drag and drop handlers
@@ -375,7 +493,7 @@ export default function Home() {
           // Complete processing
           const docsAfterRun = updatedDocs.map(d => {
             if (d.id === newId) {
-              let extData: Record<string, any> = {};
+              let extData: ExtractedDataMap = {};
               let fieldConf: Record<string, number> = {};
               let valErrors: string[] = [];
               let conf = 0.90;
@@ -464,12 +582,15 @@ export default function Home() {
 
         if (res.ok) {
           fetchDocuments();
-          setActiveTab("documents");
+          navigateTab("documents");
+        } else if (res.status === 401) {
+          alert("Session expired. Please sign in again.");
+          handleLogout();
         } else {
           const err = await res.json();
           alert("Upload failed: " + err.detail);
         }
-      } catch (err) {
+      } catch {
         clearInterval(interval);
         setUploadProgress(null);
         alert("Server connection failed during upload.");
@@ -504,7 +625,10 @@ export default function Home() {
       }, 800);
     } else {
       try {
-        const payload: Record<string, any> = { action, comments: reviewComment };
+        const payload: { action: "accepted" | "rejected" | "edited"; comments: string; data?: ExtractedDataMap } = {
+          action,
+          comments: reviewComment,
+        };
         if (action === "edited") {
           payload.data = editingData;
         }
@@ -521,12 +645,15 @@ export default function Home() {
         if (res.ok) {
           fetchDocuments();
           setSelectedDoc(null);
-          setActiveTab("review-queue");
+          navigateTab("review-queue");
+        } else if (res.status === 401) {
+          alert("Session expired. Please sign in again.");
+          handleLogout();
         } else {
           const err = await res.json();
           alert("Failed to submit review: " + err.detail);
         }
-      } catch (err) {
+      } catch {
         alert("Server communication error.");
       } finally {
         setIsSubmittingReview(false);
@@ -557,17 +684,43 @@ export default function Home() {
           if (selectedDoc && selectedDoc.id === id) {
             setSelectedDoc(null);
           }
+        } else if (res.status === 401) {
+          alert("Session expired. Please sign in again.");
+          handleLogout();
         } else {
           const err = await res.json();
           alert("Failed to delete document: " + err.detail);
         }
-      } catch (err) {
+      } catch {
         alert("Server connection error during deletion.");
       }
     }
   };
 
-  const handleEditField = (field: string, val: any) => {
+  const handleReprocessDocument = async (id: string) => {
+    if (apiMode === "demo") {
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE}/documents/${id}/reprocess`, {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${authToken}` }
+      });
+      if (res.ok) {
+        void fetchDocuments();
+      } else if (res.status === 401) {
+        alert("Session expired. Please sign in again.");
+        handleLogout();
+      } else {
+        const err = await res.json();
+        alert("Failed to re-read document: " + err.detail);
+      }
+    } catch {
+      alert("Server connection error while triggering re-read.");
+    }
+  };
+
+  const handleEditField = (field: string, val: ExtractedFieldValue) => {
     setEditingData(prev => ({
       ...prev,
       [field]: val
@@ -576,9 +729,10 @@ export default function Home() {
 
   // Helper uuid generator for demo fallback
   const uuidv4 = () => {
-    return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c: any) =>
-      (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)
-    );
+    return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c: string) => {
+      const n = Number(c);
+      return (n ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (n / 4)))).toString(16);
+    });
   };
 
   // Filter lists based on tab
@@ -599,6 +753,15 @@ export default function Home() {
       minute: "2-digit"
     });
   };
+
+  // Avoid flashing login form before localStorage auth state is hydrated
+  if (!isHydrated) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-500 text-sm font-medium">
+        Loading DocIntel AI...
+      </div>
+    );
+  }
 
   // Render Login Component
   if (!isAuthenticated) {
@@ -724,8 +887,7 @@ export default function Home() {
               <button
                 key={tab.id}
                 onClick={() => {
-                  setSelectedDoc(null);
-                  setActiveTab(tab.id);
+                  navigateTab(tab.id);
                 }}
                 className={`w-full flex items-center justify-between px-4 py-3 rounded-xl font-medium text-sm transition-all cursor-pointer ${
                   activeTab === tab.id
@@ -948,7 +1110,7 @@ export default function Home() {
                       getFilteredDocs().map((doc) => (
                         <tr key={doc.id} className="hover:bg-slate-50/55 hover:bg-slate-50/50 transition-all">
                           <td className="py-4 px-6 font-bold text-slate-800">{doc.name}</td>
-                          <td className="py-4 px-6 font-semibold text-slate-600">{doc.doc_type_name || "Unclassified"}</td>
+                          <td className="py-4 px-6 font-semibold text-slate-600">{doc.document_type?.name || doc.doc_type_name || "Unclassified"}</td>
                           <td className="py-4 px-6 text-slate-500">{formatDate(doc.created_at)}</td>
                           <td className="py-4 px-6">
                             {doc.confidence_score !== null ? (
@@ -979,6 +1141,7 @@ export default function Home() {
                               {doc.status === "review_needed" ? (
                                 <button
                                   onClick={() => {
+                                    window.history.pushState({ tab: activeTab, docId: doc.id }, "", `#${activeTab}`);
                                     setSelectedDoc(doc);
                                     setEditingData(doc.extracted_data || {});
                                     setReviewComment("");
@@ -990,6 +1153,7 @@ export default function Home() {
                               ) : (
                                 <button
                                   onClick={() => {
+                                    window.history.pushState({ tab: activeTab, docId: doc.id }, "", `#${activeTab}`);
                                     setSelectedDoc(doc);
                                     setEditingData(doc.extracted_data || {});
                                     setReviewComment("");
@@ -997,6 +1161,15 @@ export default function Home() {
                                   className="px-3.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs cursor-pointer transition-all"
                                 >
                                   View Metadata
+                                </button>
+                              )}
+                              {apiMode === "api" && (
+                                <button
+                                  onClick={() => handleReprocessDocument(doc.id)}
+                                  className="px-3 py-1.5 rounded-lg border border-indigo-200 hover:bg-indigo-50 text-indigo-700 font-semibold text-xs cursor-pointer transition-all active:scale-95"
+                                  title="Re-read / Re-run extraction"
+                                >
+                                  Re-read
                                 </button>
                               )}
                               <button
@@ -1099,18 +1272,23 @@ export default function Home() {
                     </div>
                   </div>
 
-                  {leftPanelTab === "document" && (
+                  {leftPanelTab === "document" && (() => {
+                    const activePreviewUrl = apiMode === "demo" ? selectedDoc.fileUrl : previewUrl;
+                    return (
                     <div className="flex-1 border border-slate-200 rounded-xl p-4 bg-slate-50 flex items-center justify-center min-h-[350px] max-h-[400px] overflow-hidden">
-                      {selectedDoc.fileUrl ? (
+                      {activePreviewUrl ? (
                         selectedDoc.mime_type.startsWith("image/") ? (
-                          <img
-                            src={selectedDoc.fileUrl}
+                          <Image
+                            src={activePreviewUrl}
                             alt={selectedDoc.name}
-                            className="max-w-full max-h-[330px] object-contain rounded-lg shadow-sm border border-slate-200"
+                            width={600}
+                            height={330}
+                            unoptimized
+                            className="max-w-full max-h-[330px] w-auto h-auto object-contain rounded-lg shadow-sm border border-slate-200"
                           />
                         ) : (
                           <iframe
-                            src={selectedDoc.fileUrl}
+                            src={activePreviewUrl}
                             title={selectedDoc.name}
                             className="w-full h-full min-h-[330px] border-0 rounded-lg"
                           />
@@ -1127,7 +1305,8 @@ export default function Home() {
                         </div>
                       )}
                     </div>
-                  )}
+                    );
+                  })()}
 
                   {leftPanelTab === "ocr" && (
                     /* OCR Text highlight box */
@@ -1206,7 +1385,7 @@ export default function Home() {
                           <div key={key} className="space-y-1.5">
                             <div className="flex justify-between items-center">
                               <label htmlFor={key} className="text-xs font-bold text-slate-600 capitalize">
-                                {key.replace("_", " ")}
+                                {key.replace(/_/g, " ")}
                               </label>
                               <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
                                 score >= 0.85 ? "bg-emerald-50 text-emerald-700 border border-emerald-100" : "bg-amber-50 text-amber-700 border border-amber-100"
@@ -1214,6 +1393,9 @@ export default function Home() {
                                 Conf: {Math.round(score * 100)}%
                               </span>
                             </div>
+                            {FIELD_DESCRIPTIONS[key] && (
+                              <p className="text-[11px] text-slate-500">{FIELD_DESCRIPTIONS[key]}</p>
+                            )}
                             <input
                               id={key}
                               type={typeof val === "number" ? "number" : "text"}

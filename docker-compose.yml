@@ -59,6 +59,8 @@ services:
       - S3_BUCKET=documents
       - SECRET_KEY=${SECRET_KEY:?SECRET_KEY must be set in .env}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - PREFERRED_LLM_PROVIDER=${PREFERRED_LLM_PROVIDER:-openai}
     volumes:

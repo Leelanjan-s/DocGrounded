@@ -52,7 +52,7 @@ def extract_fields_offline(
 
         if name in ("invoice_number", "po_number", "receipt_number", "contract_id"):
             m = re.search(
-                r"\b(?:invoice|po|receipt|contract)\s*(?:number|no|id|#)\s*[:=-]?\s*([A-Za-z0-9-]+)",
+                r"\b(?:invoice|po|receipt|contract)[ \t]*(?:number|no|id|#)[ \t]*[:=-]?[ \t]*([A-Za-z0-9/-]+)",
                 text,
                 re.IGNORECASE,
             )
@@ -61,26 +61,26 @@ def extract_fields_offline(
                 quote, page = _find_quote_and_page(m.group(0).strip(), pages, text)
         elif name in ("invoice_date", "po_date", "date", "effective_date"):
             m = re.search(
-                r"(?:date|effective\s*date|po\s*date|invoice\s*date)\s*[:=-]?\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4})",
+                r"(?:date(?:\s+of\s+issue)?|effective\s*date|po\s*date|invoice\s*date)[ \t]*[:=-]?[ \t]*(\d{4}\s*[./-]\s*\d{2}\s*[./-]\s*\d{2}|\d{1,2}\s*[./-]\s*\d{1,2}\s*[./-]\s*\d{2,4})",
                 text,
                 re.IGNORECASE,
             )
             if not m:
                 m = re.search(
-                    r"\b(\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4})\b",
+                    r"\b(\d{4}\s*[./-]\s*\d{2}\s*[./-]\s*\d{2}|\d{1,2}\s*[./-]\s*\d{1,2}\s*[./-]\s*\d{4})\b",
                     text,
                 )
             if m:
-                val = m.group(1).strip()
+                val = re.sub(r"\s*([./-])\s*", r"\1", m.group(1).strip())
                 quote, page = _find_quote_and_page(m.group(0).strip(), pages, text)
         elif name == "expiration_date":
             m = re.search(
-                r"(?:expir(?:ation|y|es)\s*(?:date|on)?)\s*[:=-]?\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4})",
+                r"(?:expir(?:ation|y|es)\s*(?:date|on)?)[ \t]*[:=-]?[ \t]*(\d{4}\s*[./-]\s*\d{2}\s*[./-]\s*\d{2}|\d{1,2}\s*[./-]\s*\d{1,2}\s*[./-]\s*\d{2,4})",
                 text,
                 re.IGNORECASE,
             )
             if m:
-                val = m.group(1).strip()
+                val = re.sub(r"\s*([./-])\s*", r"\1", m.group(1).strip())
                 quote, page = _find_quote_and_page(m.group(0).strip(), pages, text)
         elif name == "vendor_name":
             m = re.search(

@@ -25,7 +25,12 @@ class LLMService:
         )
 
         self.openai_client = (
-            None if self.use_mock_openai else AsyncOpenAI(api_key=self.openai_key)
+            None
+            if self.use_mock_openai
+            else AsyncOpenAI(
+                api_key=self.openai_key,
+                base_url=settings.OPENAI_BASE_URL or None,
+            )
         )
         self.anthropic_client = (
             None
@@ -101,7 +106,7 @@ class LLMService:
 
         if provider == "openai" and self.openai_client:
             response = await self.openai_client.chat.completions.create(
-                model="gpt-4o-mini",
+                model=settings.OPENAI_MODEL,
                 response_format={"type": "json_object"},
                 messages=[
                     {"role": "system", "content": system_prompt},
@@ -112,7 +117,7 @@ class LLMService:
             data = json.loads(response.choices[0].message.content or "{}")
             doc_type = self.normalize_doc_type(data.get("document_type"))
             return doc_type, {
-                "model": "gpt-4o-mini",
+                "model": settings.OPENAI_MODEL,
                 "latency_ms": int((time.time() - start_time) * 1000),
             }
 
@@ -150,7 +155,7 @@ class LLMService:
 
             if name in ("invoice_number", "po_number", "receipt_number", "contract_id"):
                 m = re.search(
-                    r"\b(?:invoice|po|receipt|contract)\s*(?:number|no|id|#)?\s*[:=-]?\s*([A-Za-z0-9-]+)",
+                    r"\b(?:invoice|po|receipt|contract)[ \t]*(?:number|no|id|#)[ \t]*[:=-]?[ \t]*([A-Za-z0-9/-]+)",
                     text,
                     re.IGNORECASE,
                 )
@@ -158,25 +163,25 @@ class LLMService:
                     val = m.group(1).strip()
             elif name in ("invoice_date", "po_date", "date", "effective_date"):
                 m = re.search(
-                    r"(?:date|effective\s*date|po\s*date|invoice\s*date)\s*[:=-]?\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4})",
+                    r"(?:date(?:\s+of\s+issue)?|effective\s*date|po\s*date|invoice\s*date)[ \t]*[:=-]?[ \t]*(\d{4}\s*[./-]\s*\d{2}\s*[./-]\s*\d{2}|\d{1,2}\s*[./-]\s*\d{1,2}\s*[./-]\s*\d{2,4})",
                     text,
                     re.IGNORECASE,
                 )
                 if not m:
                     m = re.search(
-                        r"\b(\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4})\b",
+                        r"\b(\d{4}\s*[./-]\s*\d{2}\s*[./-]\s*\d{2}|\d{1,2}\s*[./-]\s*\d{1,2}\s*[./-]\s*\d{4})\b",
                         text,
                     )
                 if m:
-                    val = m.group(1).strip()
+                    val = re.sub(r"\s*([./-])\s*", r"\1", m.group(1).strip())
             elif name == "expiration_date":
                 m = re.search(
-                    r"(?:expir(?:ation|y|es)\s*(?:date|on)?)\s*[:=-]?\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4})",
+                    r"(?:expir(?:ation|y|es)\s*(?:date|on)?)[ \t]*[:=-]?[ \t]*(\d{4}\s*[./-]\s*\d{2}\s*[./-]\s*\d{2}|\d{1,2}\s*[./-]\s*\d{1,2}\s*[./-]\s*\d{2,4})",
                     text,
                     re.IGNORECASE,
                 )
                 if m:
-                    val = m.group(1).strip()
+                    val = re.sub(r"\s*([./-])\s*", r"\1", m.group(1).strip())
             elif name == "vendor_name":
                 m = re.search(
                     r"(?:vendor|merchant|from|supplier|to vendor)\s*[:=-]?\s*\n?\s*([A-Za-z0-9 .,&'-]{2,60})",
@@ -269,7 +274,7 @@ class LLMService:
         provider = settings.PREFERRED_LLM_PROVIDER
         if provider == "openai" and self.openai_client:
             response = await self.openai_client.chat.completions.create(
-                model="gpt-4o-mini",
+                model=settings.OPENAI_MODEL,
                 response_format={"type": "json_object"},
                 messages=[
                     {"role": "system", "content": system_prompt},
@@ -279,7 +284,7 @@ class LLMService:
             )
             data = json.loads(response.choices[0].message.content or "{}")
             return data, {
-                "model": "gpt-4o-mini",
+                "model": settings.OPENAI_MODEL,
                 "latency_ms": int((time.time() - start_time) * 1000),
             }
 

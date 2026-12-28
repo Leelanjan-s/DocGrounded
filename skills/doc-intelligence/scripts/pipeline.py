@@ -57,19 +57,34 @@ def cmd_doctor() -> int:
     py_ok = sys.version_info >= (3, 11)
     pkgs = ["pypdf", "pypdfium2", "pytesseract", "PIL"]
     pkg_status = {p: importlib.util.find_spec(p) is not None for p in pkgs}
+    missing_pkgs = [p for p, ok in pkg_status.items() if not ok]
     tesseract_cmd = resolve_tesseract_cmd()
-    all_ok = py_ok and all(pkg_status.values()) and tesseract_cmd is not None
+    all_ok = py_ok and not missing_pkgs and tesseract_cmd is not None
 
     payload = {
         "schema_version": SCHEMA_VERSION,
         "python_version": f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
         "python_ok": py_ok,
         "packages": pkg_status,
+        "missing_packages": missing_pkgs,
         "tesseract_cmd": tesseract_cmd,
         "status": "completed" if all_ok else "failed",
     }
     if not all_ok:
         print("Doctor check found missing dependencies.", file=sys.stderr)
+        if not py_ok:
+            print(
+                f"  - Python >= 3.11 required (found {payload['python_version']})",
+                file=sys.stderr,
+            )
+        for pkg in missing_pkgs:
+            pip_name = "pillow" if pkg == "PIL" else pkg
+            print(f"  - Missing Python package: {pkg} (pip install {pip_name})", file=sys.stderr)
+        if tesseract_cmd is None:
+            print(
+                "  - Missing Tesseract OCR binary (install tesseract-ocr or set TESSERACT_CMD)",
+                file=sys.stderr,
+            )
     return _emit(payload, EXIT_COMPLETED if all_ok else EXIT_FAILURE)
 
 

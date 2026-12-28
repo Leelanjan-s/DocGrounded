@@ -54,7 +54,7 @@ def _build_retrieved_text(retrieved_context: Dict[str, List[Dict[str, Any]]]) ->
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(timezone.utc)
 
 
 # Helper to save execution log in a separate transaction
@@ -80,7 +80,7 @@ async def log_agent_execution(
                 output_data=output_data,
                 latency_ms=latency_ms,
                 error_message=error_msg,
-                created_at=datetime.utcnow(),
+                created_at=_utcnow(),
             )
             session.add(execution)
             await session.commit()
@@ -798,7 +798,7 @@ async def confidence_agent(state: AgentState) -> Dict[str, Any]:
                     status="failed",
                     error_message="; ".join(state.get("errors", []))[:1000]
                     or "Workflow failed",
-                    completed_at=datetime.utcnow(),
+                    completed_at=_utcnow(),
                 )
             )
             await session.commit()
@@ -900,7 +900,7 @@ async def confidence_agent(state: AgentState) -> Dict[str, Any]:
             .values(
                 status=wf_status,
                 current_step="confidence_completed",
-                completed_at=datetime.utcnow(),
+                completed_at=_utcnow(),
             )
         )
 

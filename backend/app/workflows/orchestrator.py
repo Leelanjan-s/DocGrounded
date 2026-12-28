@@ -1,6 +1,6 @@
 import traceback
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict
 
 from app.agents.nodes import (
@@ -63,7 +63,7 @@ class WorkflowOrchestrator:
                 document_id=document_id,
                 status="running",
                 current_step="initialized",
-                started_at=datetime.utcnow(),
+                started_at=datetime.now(timezone.utc),
             )
             session.add(wf_run)
 
@@ -115,7 +115,7 @@ class WorkflowOrchestrator:
                     .values(
                         status="failed",
                         error_message=str(e)[:1000],
-                        completed_at=datetime.utcnow(),
+                        completed_at=datetime.now(timezone.utc),
                     )
                 )
                 await session.execute(

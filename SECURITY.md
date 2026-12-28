@@ -5,7 +5,7 @@ Only the latest `main` branch and latest tagged release (`v0.1.0+`) receive secu
 
 ## Reporting a Vulnerability
 Please do **not** open a public GitHub issue for security vulnerabilities.
-Report security issues privately to: **[EMAIL]**
+Report security issues privately to: **leelanjans828@gmail.com**
 
 Include:
 - A clear description of the vulnerability and potential impact

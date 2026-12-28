@@ -67,7 +67,7 @@ def _detect_real_mime(data: bytes) -> Optional[str]:
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(timezone.utc)
 
 
 async def _get_owned_document(
@@ -238,6 +238,44 @@ async def get_document(
         doc.document_type = dt_res.scalar_one_or_none()
 
     return doc
+
+
+@router.post("/{id}/reprocess", response_model=DocumentUploadResponse)
+async def reprocess_document(
+    id: uuid.UUID,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Re-run OCR, classification, extraction, and validation on an existing document."""
+    doc = await _get_owned_document(id, current_user.id, db)
+
+    doc.status = "uploaded"
+    doc.confidence_score = None
+
+    audit = AuditLog(
+        user_id=current_user.id,
+        action="document.reprocess",
+        entity_type="document",
+        entity_id=doc.id,
+        action_metadata={"filename": doc.name[:255]},
+    )
+    db.add(audit)
+    await db.commit()
+    await db.refresh(doc)
+
+    background_tasks.add_task(
+        orchestrator.run_document_workflow,
+        doc.id,
+        current_user.id,
+    )
+
+    return DocumentUploadResponse(
+        document_id=doc.id,
+        name=doc.name,
+        status=doc.status,
+        message="Document reprocessing triggered.",
+    )
 
 
 @router.get("/{id}/result", response_model=ExtractedDataOut)

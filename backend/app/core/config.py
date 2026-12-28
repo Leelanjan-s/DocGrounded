@@ -58,6 +58,8 @@ class Settings(BaseSettings):
 
     # LLM Keys (optional; leave empty for offline mode)
     OPENAI_API_KEY: str = ""
+    OPENAI_BASE_URL: Optional[str] = None
+    OPENAI_MODEL: str = "gpt-4o-mini"
     ANTHROPIC_API_KEY: str = ""
     PREFERRED_LLM_PROVIDER: str = "openai"
 

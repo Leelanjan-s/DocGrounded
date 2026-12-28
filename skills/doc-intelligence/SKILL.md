@@ -5,7 +5,9 @@ license: Apache-2.0
 compatibility: Requires Python 3.11+ and Tesseract OCR
 ---
 # Document intelligence
-1. First run: `python scripts/pipeline.py doctor`. If something is missing, tell the user; do not install without permission.
+1. First run: `python3 scripts/pipeline.py doctor`. If something is missing, tell the user; do not install without permission.
+   - Python requirements: `pip install -r requirements.txt` (installs `pypdf`, `pypdfium2`, `pytesseract`, `pillow`).
+   - System requirement (for scanned PDFs and images): install `tesseract-ocr` (`brew install tesseract` on macOS, `sudo apt-get install tesseract-ocr` on Debian/Ubuntu) or set `TESSERACT_CMD`.
 2. Create a private temporary directory `WORKDIR` and run:
    `python scripts/pipeline.py prepare --input FILE --out WORKDIR`
 3. Read `WORKDIR/prepared.json`. Extract fields as described in `references/schemas.md` into `WORKDIR/extraction.json`. Each value needs `value`, `quote`, `page`. Use `null` if absent. Never guess.
