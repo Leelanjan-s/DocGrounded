@@ -24,7 +24,6 @@ export function CustomSolutionSection() {
     monthlyVolume: "",
     problem: "",
     integrations: "",
-    hosting: "Customer-controlled AWS / Private Cloud",
     additional: "",
   });
   const [submittedNotice, setSubmittedNotice] = useState(false);
@@ -42,7 +41,6 @@ export function CustomSolutionSection() {
         `Industry: ${form.industry}`,
         `Documents Processed: ${form.documentsProcessed}`,
         `Approximate Monthly Volume: ${form.monthlyVolume}`,
-        `Hosting Preference: ${form.hosting}`,
         `Current Business Problem:\n${form.problem}`,
         `Required Features or Integrations:\n${form.integrations}`,
         `Additional Requirements:\n${form.additional}`,
@@ -186,7 +184,7 @@ export function CustomSolutionSection() {
                 </div>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="ce-docs"
@@ -222,27 +220,6 @@ export function CustomSolutionSection() {
                     placeholder="e.g. 5,000 docs/mo"
                     className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0B132B] focus:border-[#2563EB] focus:outline-none"
                   />
-                </div>
-                <div>
-                  <label
-                    htmlFor="ce-hosting"
-                    className="block text-xs font-semibold text-slate-700"
-                  >
-                    Hosting preference
-                  </label>
-                  <select
-                    id="ce-hosting"
-                    value={form.hosting}
-                    onChange={(e) =>
-                      setForm({ ...form, hosting: e.target.value })
-                    }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0B132B] focus:border-[#2563EB] focus:outline-none"
-                  >
-                    <option>Community Self-Hosted</option>
-                    <option>Pace Wisdom Managed Cloud</option>
-                    <option>Customer-controlled AWS / Private Cloud</option>
-                    <option>On-Premises</option>
-                  </select>
                 </div>
               </div>
 
