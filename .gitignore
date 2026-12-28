@@ -20,6 +20,8 @@ raw/
 *.pdf
 *.txt
 !backend/requirements.txt
+!skills/doc-intelligence/requirements.txt
+!skills/doc-intelligence/tests/fixtures/*.txt
 !frontend/package.json
 !backend/app/
 !frontend/app/

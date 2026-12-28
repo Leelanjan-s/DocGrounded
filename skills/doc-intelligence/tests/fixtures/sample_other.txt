@@ -1,0 +1,5 @@
+MEMORANDUM
+To: Engineering Team
+Date: 2026-06-05
+Subject: Weekly Standup Notes
+Please update your sprint tasks before Friday.
