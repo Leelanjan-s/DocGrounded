@@ -34,7 +34,7 @@ pillow
 boto3
 
 # RAG / Vector Store
-pgvector>=0.3.6
+pgvector>=0.5.1
 sentence-transformers>=3.0.0
 
 # Testing
