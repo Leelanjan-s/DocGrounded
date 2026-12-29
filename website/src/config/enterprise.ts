@@ -18,7 +18,7 @@ export interface EnterpriseFeatureModule {
 }
 
 export const ENTERPRISE_POSITIONING = {
-  vendor: "Pace Wisdom Solutions",
+  vendor: "DocGrounded",
   customerMessage:
     "Our Enterprise offering is continuously evolving. Some advanced capabilities are already available, while others are currently under development or planned for upcoming releases. We also understand that every organisation has different document-processing requirements. If you need a specific feature, workflow, integration or business capability that is not currently available, our team can evaluate your requirements and discuss custom implementation options.",
   solutionsHeadline:

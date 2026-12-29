@@ -17,6 +17,7 @@ export const SITE_CONFIG = {
   skillDocsUrl:
     "https://github.com/Leelanjan-s/DocGrounded/blob/main/docs/SKILL_TESTS.md",
   contactEmail: "leelanjans828@gmail.com",
+  formEndpoint: "https://formsubmit.co/ajax/leelanjans828@gmail.com",
   enterpriseEnquiryHref:
     "mailto:leelanjans828@gmail.com?subject=DocGrounded%20Enterprise%20Enquiry",
 } as const;

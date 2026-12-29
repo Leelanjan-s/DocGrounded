@@ -11,7 +11,6 @@ const NAV_LINKS = [
   { label: "Product", href: "/#product" },
   { label: "Features", href: "/#features" },
   { label: "Architecture", href: "/#architecture" },
-  { label: "Deployment", href: "/#deployment" },
   { label: "Docs", href: "/docs" },
   { label: "Enterprise", href: "/#enterprise" },
 ] as const;
@@ -72,7 +71,7 @@ export function Navbar() {
           borderColor: "var(--line)",
         }}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1680px] items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <a
             href="#top"
             className="group flex items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"

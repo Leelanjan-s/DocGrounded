@@ -15,25 +15,32 @@ const ROTATING_DOCS = [
 
 const TOUR_TABS = [
   {
+    id: "dashboard",
+    label: "Dashboard",
+    url: "localhost:3000/#dashboard",
+    src: `${BASE_PATH}/screenshots/dashboard-overview.jpg`,
+    alt: "DocGrounded Dashboard Overview with agent latency breakdown, routing outcomes, and recent extractions",
+  },
+  {
     id: "docs",
     label: "Documents",
     url: "localhost:3000/#documents",
     src: `${BASE_PATH}/screenshots/documents-table.jpg`,
-    alt: "DocGrounded All Documents table with classification, confidence scores, and Re-read actions",
+    alt: "DocGrounded All Documents table with classification filters, confidence bars, and Re-read actions",
   },
   {
-    id: "image",
-    label: "Image OCR",
-    url: "localhost:3000/#review-queue",
-    src: `${BASE_PATH}/screenshots/invoice-review.jpg`,
-    alt: "Split-view JPEG invoice OCR with supporting pgvector chunks",
+    id: "upload",
+    label: "Upload",
+    url: "localhost:3000/#upload",
+    src: `${BASE_PATH}/screenshots/upload-pipeline.jpg`,
+    alt: "DocGrounded Upload Documents drag-and-drop workspace with 5-step Extraction Pipeline",
   },
   {
     id: "pdf",
     label: "PDF Audit",
     url: "localhost:3000/#documents",
     src: `${BASE_PATH}/screenshots/pdf-audit.jpg`,
-    alt: "Built-in PDF viewer alongside editable metadata fields and human review controls",
+    alt: "Built-in PDF viewer alongside extracted metadata fields and pgvector supporting chunks",
   },
 ] as const;
 
@@ -94,40 +101,17 @@ export function HeroSection() {
         onPointerLeave={() => setPointer({ px: 0, py: 0 })}
         className="relative overflow-hidden bg-hero-dots pt-12 pb-16 sm:pt-16 sm:pb-24"
       >
-        {/* Animated woven background threads */}
-        <svg
+        {/* Subtle radial tech-blue & verified-green glow */}
+        <div
           aria-hidden="true"
-          viewBox="0 0 1440 720"
-          preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
-        >
-          <path
-            d="M-60 540 C 260 430, 460 660, 760 530 S 1200 310, 1500 430"
-            fill="none"
-            stroke="rgba(37,99,235,0.18)"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            className="animate-thread"
-          />
-          <path
-            d="M-60 615 C 320 530, 540 715, 840 595 S 1260 435, 1500 535"
-            fill="none"
-            stroke="rgba(16,185,129,0.22)"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            className="animate-thread"
-          />
-          <path
-            d="M-60 150 C 280 230, 540 50, 860 160 S 1280 310, 1500 190"
-            fill="none"
-            stroke="rgba(242,181,68,0.28)"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            className="animate-thread"
-          />
-        </svg>
+          className="pointer-events-none absolute -top-24 right-0 h-[460px] w-[460px] rounded-full opacity-35 blur-3xl"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(37,99,235,0.22) 0%, rgba(16,185,129,0.12) 55%, transparent 75%)",
+          }}
+        />
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-[1680px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             {/* Left Copy */}
             <div className="animate-rise lg:col-span-5">
@@ -139,65 +123,52 @@ export function HeroSection() {
                   color: "var(--primary-deep)",
                 }}
               >
-                <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+                <span className="h-2 w-2 rounded-full bg-[#10B981] animate-pulse" />
                 AI Document Intelligence · {SITE_CONFIG.license}
               </div>
 
               <h1
-                className="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl"
-                style={{ color: "var(--ink-strong)", lineHeight: 1.08 }}
+                className="mt-6 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-[3.5rem]"
+                style={{ color: "var(--ink-strong)", lineHeight: 1.1 }}
               >
                 Turn{" "}
-                <span className="relative inline-block text-[#2563EB]">
-                  <span key={wordIdx} className="animate-rise inline-block">
+                <span className="relative inline-flex items-center rounded-lg border border-[#2563EB]/40 bg-[var(--blue-soft)] px-3 py-0.5 text-[#1D4ED8]">
+                  <span className="absolute -left-1 -top-1 h-2 w-2 border-l-2 border-t-2 border-[#2563EB]" />
+                  <span className="absolute -right-1 -top-1 h-2 w-2 border-r-2 border-t-2 border-[#2563EB]" />
+                  <span className="absolute -bottom-1 -left-1 h-2 w-2 border-b-2 border-l-2 border-[#10B981]" />
+                  <span className="absolute -bottom-1 -right-1 h-2 w-2 border-b-2 border-r-2 border-[#10B981]" />
+                  <span key={wordIdx} className="inline-block transition-opacity duration-200">
                     {ROTATING_DOCS[wordIdx]}
                   </span>
-                  <svg
-                    viewBox="0 0 200 14"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                    className="absolute -bottom-1.5 left-0 h-3 w-full overflow-visible"
-                  >
-                    <path
-                      key={`sq-${wordIdx}`}
-                      pathLength="1"
-                      d="M3 9.5c18-5 34-6.5 52-3.2 15 2.8 27 4.6 44 1.2 19-3.8 36-5.6 56-2.4 14 2.2 26 3.6 42 1.4"
-                      fill="none"
-                      stroke="#F2B544"
-                      strokeWidth="4.5"
-                      strokeLinecap="round"
-                      className="animate-draw"
-                    />
-                  </svg>
                 </span>{" "}
                 into trusted business data.
               </h1>
 
               <p
-                className="mt-6 text-base leading-relaxed sm:text-lg"
+                className="mt-6 text-lg leading-relaxed sm:text-xl"
                 style={{ color: "var(--ink-soft)" }}
               >
                 Transform business documents into verified, actionable data.
                 Self-hosted OCR, classification,{" "}
-                <code className="rounded bg-[var(--blue-soft)] px-1.5 py-0.5 font-mono text-sm text-[#2563EB]">
+                <code className="rounded bg-[var(--blue-soft)] px-1.5 py-0.5 font-mono text-base text-[#2563EB]">
                   pgvector
                 </code>{" "}
                 citations, deterministic validation, and human-in-the-loop
                 review.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <div className="mt-8 flex flex-wrap items-center gap-4">
                 <a
                   href={SITE_CONFIG.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-6 py-3.5 text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#1D4ED8]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-7 py-4 text-base font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#1D4ED8]"
                 >
                   Explore on GitHub <span aria-hidden="true">→</span>
                 </a>
                 <a
                   href="#enterprise-enquiry"
-                  className="inline-flex items-center rounded-xl border px-5 py-3.5 text-sm font-semibold transition-all hover:-translate-y-0.5 hover:bg-[var(--blue-soft)]"
+                  className="inline-flex items-center rounded-xl border px-6 py-4 text-base font-semibold transition-all hover:-translate-y-0.5 hover:bg-[var(--blue-soft)]"
                   style={{
                     borderColor: "var(--line-strong)",
                     color: "var(--ink-strong)",
@@ -208,7 +179,7 @@ export function HeroSection() {
               </div>
 
               <ul
-                className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium sm:text-sm"
+                className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium sm:text-base"
                 style={{ color: "var(--ink-soft)" }}
               >
                 <li className="flex items-center gap-1.5">
@@ -275,22 +246,26 @@ export function HeroSection() {
                     </div>
                   </div>
 
-                  {/* Animated screenshot switcher */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-50">
+                  {/* Animated screenshot switcher + OCR scan beam */}
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-white">
                     {TOUR_TABS.map((t, idx) => (
                       <Image
                         key={t.id}
                         src={t.src}
                         alt={t.alt}
                         width={1440}
-                        height={900}
-                        className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ${
+                        height={810}
+                        className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ${
                           idx === tourIdx
-                            ? "scale-100 opacity-100"
-                            : "pointer-events-none scale-[1.02] opacity-0"
+                            ? "opacity-100"
+                            : "pointer-events-none opacity-0"
                         }`}
                       />
                     ))}
+                    <div
+                      aria-hidden="true"
+                      className="animate-scan-beam pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-transparent via-[#2563EB]/20 to-[#10B981]/25"
+                    />
                   </div>
 
                   {/* Tour progress bar */}
@@ -356,7 +331,7 @@ export function HeroSection() {
                   className="whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-semibold"
                   style={{
                     backgroundColor:
-                      i % 2 === 0 ? "var(--blue-soft)" : "var(--amber-soft)",
+                      i % 2 === 0 ? "var(--blue-soft)" : "var(--green-soft)",
                     borderColor: "var(--line)",
                     color: "var(--ink-strong)",
                   }}

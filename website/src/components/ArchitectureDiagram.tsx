@@ -106,35 +106,51 @@ export function ArchitectureDiagram() {
   const cardClass = (id: NodeId, accent: string) =>
     `cursor-pointer rounded-2xl border p-4 text-left transition-all ${
       selectedId === id
-        ? `${accent} bg-[#111C38] shadow-lg`
-        : "border-white/15 bg-[#0B132B]/90 hover:border-white/30 hover:bg-[#111C38]/80"
+        ? `${accent} shadow-lg`
+        : "hover:-translate-y-0.5 hover:shadow-md"
     }`;
 
   return (
-    <section id="architecture" className="bg-arch-grid py-20 text-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section
+      id="architecture"
+      className="bg-arch-grid border-y py-20"
+      style={{ borderColor: "var(--line)" }}
+    >
+      <div className="mx-auto max-w-[1680px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#38BDF8]">
+          <div className="w-full">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
               System Architecture
             </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2
+              className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl"
+              style={{ color: "var(--ink-strong)" }}
+            >
               How it fits together
             </h2>
-            <p className="mt-2 text-sm text-slate-300 sm:text-base">
+            <p
+              className="mt-2 text-sm sm:text-base"
+              style={{ color: "var(--ink-soft)" }}
+            >
               Requests flow left to right · background extraction runs through
               LangGraph, PostgreSQL pgvector, Redis, and object storage. Click
               any component to inspect it.
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-3.5 py-1.5 text-xs font-medium text-[#10B981]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-3.5 py-1.5 text-xs font-medium text-[#059669]">
             <span className="h-2 w-2 rounded-full bg-[#10B981] animate-pulse" />
             live data flow
           </div>
         </div>
 
         {/* Interactive Animated Diagram Canvas (Desktop & Tablet) */}
-        <div className="relative mt-10 overflow-hidden rounded-3xl border border-white/15 bg-[#070D1D]/95 p-6 shadow-2xl sm:p-8">
+        <div
+          className="relative mt-10 overflow-hidden rounded-3xl border p-6 shadow-xl sm:p-8"
+          style={{
+            backgroundColor: "var(--arch-canvas)",
+            borderColor: "var(--line)",
+          }}
+        >
           <div className="relative grid items-center gap-6 lg:grid-cols-12">
             {/* SVG animated connectors behind desktop grid */}
             <svg
@@ -224,17 +240,27 @@ export function ArchitectureDiagram() {
               <button
                 type="button"
                 onClick={() => setSelectedId("frontend")}
-                className={`w-full ${cardClass("frontend", "border-[#38BDF8] ring-1 ring-[#38BDF8]/60")}`}
+                className={`w-full ${cardClass("frontend", "border-[#2563EB] ring-1 ring-[#2563EB]/60")}`}
+                style={{
+                  backgroundColor: "var(--arch-node)",
+                  borderColor: selectedId === "frontend" ? undefined : "var(--line)",
+                }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-white">
+                  <span
+                    className="text-sm font-bold"
+                    style={{ color: "var(--ink-strong)" }}
+                  >
                     Next.js 16 UI
                   </span>
-                  <span className="font-mono text-[10px] text-[#38BDF8]">
+                  <span className="font-mono text-[10px] font-semibold text-[#2563EB]">
                     HTTPS · JWT
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
+                <p
+                  className="mt-1 text-xs"
+                  style={{ color: "var(--ink-soft)" }}
+                >
                   React 19 · TypeScript · Review UI
                 </p>
               </button>
@@ -243,16 +269,26 @@ export function ArchitectureDiagram() {
                 type="button"
                 onClick={() => setSelectedId("skill")}
                 className={`w-full ${cardClass("skill", "border-[#10B981] ring-1 ring-[#10B981]/60")}`}
+                style={{
+                  backgroundColor: "var(--arch-node)",
+                  borderColor: selectedId === "skill" ? undefined : "var(--line)",
+                }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-white">
+                  <span
+                    className="text-sm font-bold"
+                    style={{ color: "var(--ink-strong)" }}
+                  >
                     Agent Skill CLI
                   </span>
-                  <span className="font-mono text-[10px] text-[#10B981]">
+                  <span className="font-mono text-[10px] font-semibold text-[#059669]">
                     doc_intel_core
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
+                <p
+                  className="mt-1 text-xs"
+                  style={{ color: "var(--ink-soft)" }}
+                >
                   Standalone · Offline &amp; Prepare/Validate
                 </p>
               </button>
@@ -265,38 +301,55 @@ export function ArchitectureDiagram() {
                 onClick={() => setSelectedId("api")}
                 className={`w-full rounded-3xl border-2 p-6 text-left transition-all ${
                   selectedId === "api"
-                    ? "border-[#38BDF8] bg-[#111C38] shadow-[0_0_40px_rgba(56,189,248,0.18)]"
-                    : "border-[#38BDF8]/50 bg-[#0B132B] hover:border-[#38BDF8]"
+                    ? "border-[#2563EB] shadow-[0_0_32px_rgba(37,99,235,0.16)]"
+                    : "border-[#2563EB]/40 hover:border-[#2563EB]"
                 }`}
+                style={{ backgroundColor: "var(--arch-node)" }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-lg font-bold text-white">
+                  <span
+                    className="text-lg font-bold"
+                    style={{ color: "var(--ink-strong)" }}
+                  >
                     FastAPI + LangGraph API
                   </span>
-                  <span className="rounded-full bg-[#2563EB]/25 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#38BDF8]">
+                  <span
+                    className="rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#2563EB]"
+                    style={{ backgroundColor: "var(--blue-soft)" }}
+                  >
                     Port 8000
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-300">
+                <p
+                  className="mt-1 text-xs"
+                  style={{ color: "var(--ink-soft)" }}
+                >
                   Python 3.12 · SQLAlchemy · Alembic · Pydantic
                 </p>
 
                 <div className="mt-4 grid grid-cols-2 gap-2 text-center font-mono text-[11px]">
-                  <span className="rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 px-2 py-1.5 text-[#10B981]">
+                  <span className="rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 px-2 py-1.5 font-semibold text-[#059669]">
                     JWT Auth
                   </span>
-                  <span className="rounded-lg border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2 py-1.5 text-[#38BDF8]">
+                  <span className="rounded-lg border border-[#2563EB]/30 bg-[#2563EB]/10 px-2 py-1.5 font-semibold text-[#2563EB]">
                     User Isolation
                   </span>
-                  <span className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-2 py-1.5 text-amber-300">
+                  <span className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 font-semibold text-amber-600">
                     Quote Grounding
                   </span>
-                  <span className="rounded-lg border border-purple-400/30 bg-purple-400/10 px-2 py-1.5 text-purple-300">
+                  <span className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-1.5 font-semibold text-indigo-600">
                     OpenAPI Docs
                   </span>
                 </div>
 
-                <div className="mt-4 rounded-xl border border-white/10 bg-[#070D1D]/80 px-3 py-2 text-center font-mono text-[11px] text-slate-300">
+                <div
+                  className="mt-4 rounded-xl border px-3 py-2 text-center font-mono text-[11px]"
+                  style={{
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--line)",
+                    color: "var(--ink-soft)",
+                  }}
+                >
                   OCR · Chunk · Classify · Retrieve · Extract · Validate · Confidence
                 </div>
               </button>
@@ -308,16 +361,26 @@ export function ArchitectureDiagram() {
                 type="button"
                 onClick={() => setSelectedId("postgres")}
                 className={`w-full ${cardClass("postgres", "border-[#10B981] ring-1 ring-[#10B981]/60")}`}
+                style={{
+                  backgroundColor: "var(--arch-node)",
+                  borderColor: selectedId === "postgres" ? undefined : "var(--line)",
+                }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-white">
+                  <span
+                    className="text-sm font-bold"
+                    style={{ color: "var(--ink-strong)" }}
+                  >
                     PostgreSQL + pgvector
                   </span>
-                  <span className="font-mono text-[10px] text-[#10B981]">
+                  <span className="font-mono text-[10px] font-semibold text-[#059669]">
                     SQL · 384-dim
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
+                <p
+                  className="mt-1 text-xs"
+                  style={{ color: "var(--ink-soft)" }}
+                >
                   Primary DB &amp; vector similarity search
                 </p>
               </button>
@@ -325,17 +388,27 @@ export function ArchitectureDiagram() {
               <button
                 type="button"
                 onClick={() => setSelectedId("storage")}
-                className={`w-full ${cardClass("storage", "border-amber-400 ring-1 ring-amber-400/60")}`}
+                className={`w-full ${cardClass("storage", "border-amber-500 ring-1 ring-amber-500/60")}`}
+                style={{
+                  backgroundColor: "var(--arch-node)",
+                  borderColor: selectedId === "storage" ? undefined : "var(--line)",
+                }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-white">
+                  <span
+                    className="text-sm font-bold"
+                    style={{ color: "var(--ink-strong)" }}
+                  >
                     Object Storage
                   </span>
-                  <span className="font-mono text-[10px] text-amber-300">
+                  <span className="font-mono text-[10px] font-semibold text-amber-600">
                     files · S3 / Disk
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
+                <p
+                  className="mt-1 text-xs"
+                  style={{ color: "var(--ink-soft)" }}
+                >
                   Local disk (default) · MinIO / SeaweedFS / S3
                 </p>
               </button>
@@ -344,12 +417,22 @@ export function ArchitectureDiagram() {
                 <button
                   type="button"
                   onClick={() => setSelectedId("redis")}
-                  className={cardClass("redis", "border-rose-400 ring-1 ring-rose-400/60")}
+                  className={cardClass("redis", "border-rose-500 ring-1 ring-rose-500/60")}
+                  style={{
+                    backgroundColor: "var(--arch-node)",
+                    borderColor: selectedId === "redis" ? undefined : "var(--line)",
+                  }}
                 >
-                  <span className="block text-sm font-bold text-white">
+                  <span
+                    className="block text-sm font-bold"
+                    style={{ color: "var(--ink-strong)" }}
+                  >
                     Redis
                   </span>
-                  <span className="mt-1 block text-[11px] text-slate-400">
+                  <span
+                    className="mt-1 block text-[11px]"
+                    style={{ color: "var(--ink-soft)" }}
+                  >
                     Blacklist &amp; limits
                   </span>
                 </button>
@@ -358,11 +441,21 @@ export function ArchitectureDiagram() {
                   type="button"
                   onClick={() => setSelectedId("workers")}
                   className={cardClass("workers", "border-[#2563EB] ring-1 ring-[#2563EB]/60")}
+                  style={{
+                    backgroundColor: "var(--arch-node)",
+                    borderColor: selectedId === "workers" ? undefined : "var(--line)",
+                  }}
                 >
-                  <span className="block text-sm font-bold text-white">
+                  <span
+                    className="block text-sm font-bold"
+                    style={{ color: "var(--ink-strong)" }}
+                  >
                     Workers
                   </span>
-                  <span className="mt-1 block text-[11px] text-slate-400">
+                  <span
+                    className="mt-1 block text-[11px]"
+                    style={{ color: "var(--ink-soft)" }}
+                  >
                     Tesseract &amp; RAG
                   </span>
                 </button>
@@ -371,28 +464,52 @@ export function ArchitectureDiagram() {
           </div>
 
           {/* Selected Node Inspector */}
-          <div className="mt-8 rounded-2xl border border-white/10 bg-[#0B132B] p-5 sm:p-6">
+          <div
+            className="mt-8 rounded-2xl border p-5 sm:p-6"
+            style={{
+              backgroundColor: "var(--arch-node)",
+              borderColor: "var(--line)",
+            }}
+          >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className="font-mono text-xs font-semibold text-[#38BDF8]">
+                <span className="font-mono text-xs font-semibold text-[#2563EB]">
                   Selected Component
                 </span>
-                <h3 className="mt-0.5 text-lg font-bold text-white">
+                <h3
+                  className="mt-0.5 text-lg font-bold"
+                  style={{ color: "var(--ink-strong)" }}
+                >
                   {selected.title}{" "}
-                  <span className="text-sm font-normal text-slate-400">
+                  <span
+                    className="text-sm font-normal"
+                    style={{ color: "var(--ink-soft)" }}
+                  >
                     ({selected.subtitle})
                   </span>
                 </h3>
               </div>
-              <span className="rounded-lg bg-white/5 px-3 py-1 text-xs font-medium text-slate-300">
+              <span
+                className="rounded-lg border px-3 py-1 text-xs font-medium"
+                style={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--line)",
+                  color: "var(--ink-soft)",
+                }}
+              >
                 {selected.role}
               </span>
             </div>
-            <ul className="mt-4 grid gap-2 text-sm text-slate-300 sm:grid-cols-3">
+            <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-3">
               {selected.details.map((d) => (
                 <li
                   key={d}
-                  className="rounded-xl border border-white/10 bg-[#111C38]/70 p-3 text-xs leading-relaxed"
+                  className="rounded-xl border p-3 text-xs leading-relaxed"
+                  style={{
+                    backgroundColor: "var(--surface)",
+                    borderColor: "var(--line)",
+                    color: "var(--ink-soft)",
+                  }}
                 >
                   {d}
                 </li>

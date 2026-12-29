@@ -10,4 +10,4 @@
 | **Ingestion & Integrations** | `Available` — UI upload, REST API, JSON/CSV export | `Planned` — Email/folder ingestion, webhooks, SDK | `Planned` — Tally, Zoho, QuickBooks, Xero, ERP |
 | **Search & Analytics** | `Available` — Per-user `pgvector` retrieval + basic counts | `Planned` — Organisation search, filters, team admin | `Planned` — Cross-doc Q&A & cost analytics |
 | **Security & Governance** | `Available` — JWT, per-user isolation, Aadhaar/PAN masking | `Planned` — Team administration | `Planned` — SSO, RBAC, retention, KMS, audit UI |
-| **Hosting & Support** | `Available` — Self-hosted Docker, local/S3-compat | `Planned` — Pace Wisdom managed cloud | `Planned` — Private VPC, AWS/on-prem, priority SLA |
+| **Hosting & Support** | `Available` — Self-hosted Docker, local/S3-compat | `Planned` — Managed cloud | `Planned` — Private VPC, AWS/on-prem, priority SLA |

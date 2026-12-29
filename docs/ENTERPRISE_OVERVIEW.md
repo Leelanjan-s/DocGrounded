@@ -1,7 +1,7 @@
 # AI Document Intelligence — Enterprise Overview
 
 **Product:** AI Document Intelligence (DocGrounded)  
-**Vendor:** Pace Wisdom Solutions  
+**Platform:** DocGrounded  
 **Tagline:** *"Transform business documents into verified, actionable data."*
 
 > **Important Positioning Notice:**  

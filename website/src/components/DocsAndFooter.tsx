@@ -40,8 +40,8 @@ export function DocsAndFooter() {
         className="border-b py-20"
         style={{ backgroundColor: "var(--bg-alt)", borderColor: "var(--line)" }}
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
+        <div className="mx-auto max-w-[1680px] px-4 sm:px-6 lg:px-8">
+          <div className="w-full">
             <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
               Documentation
             </p>
@@ -86,16 +86,23 @@ export function DocsAndFooter() {
 
       <section
         id="enterprise-enquiry"
-        className="bg-arch-grid py-20 text-white"
+        className="bg-arch-grid border-t py-20"
+        style={{ borderColor: "var(--line)" }}
       >
         <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#38BDF8]">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
             Get Started
           </p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          <h2
+            className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl"
+            style={{ color: "var(--ink-strong)" }}
+          >
             Self-host Community today or enquire about Enterprise
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-slate-300">
+          <p
+            className="mx-auto mt-4 max-w-3xl text-base"
+            style={{ color: "var(--ink-soft)" }}
+          >
             Deploy the Apache-2.0 Community platform from GitHub, or reach out
             to discuss setup support, custom document packs, SSO, and planned
             Enterprise capabilities.
@@ -112,7 +119,12 @@ export function DocsAndFooter() {
             </a>
             <a
               href={SITE_CONFIG.enterpriseEnquiryHref}
-              className="rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              className="rounded-xl border px-6 py-3.5 text-sm font-semibold transition-colors hover:bg-[var(--blue-soft)]"
+              style={{
+                backgroundColor: "var(--surface)",
+                borderColor: "var(--line-strong)",
+                color: "var(--ink-strong)",
+              }}
             >
               Contact Enterprise ({SITE_CONFIG.contactEmail})
             </a>
@@ -120,8 +132,15 @@ export function DocsAndFooter() {
         </div>
       </section>
 
-      <footer className="overflow-hidden border-t border-white/10 bg-[#070D1D] pt-10 text-slate-400">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs sm:flex-row sm:px-6 lg:px-8">
+      <footer
+        className="overflow-hidden border-t pt-10"
+        style={{
+          backgroundColor: "var(--bg-alt)",
+          borderColor: "var(--line)",
+          color: "var(--ink-soft)",
+        }}
+      >
+        <div className="mx-auto flex max-w-[1680px] flex-col items-center justify-between gap-4 px-4 text-xs sm:flex-row sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <Image
               src={`${BASE_PATH}/logo.png`}
@@ -131,8 +150,10 @@ export function DocsAndFooter() {
               className="h-7 w-7 rounded-full bg-white object-contain p-0.5"
             />
             <p>
-              <strong className="text-white">{SITE_CONFIG.brandName}</strong> ·{" "}
-              {SITE_CONFIG.tagline} · Licensed under {SITE_CONFIG.license}.
+              <strong style={{ color: "var(--ink-strong)" }}>
+                {SITE_CONFIG.brandName}
+              </strong>{" "}
+              · {SITE_CONFIG.tagline} · Licensed under {SITE_CONFIG.license}.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5">
@@ -140,7 +161,7 @@ export function DocsAndFooter() {
               href={SITE_CONFIG.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-white"
+              className="transition-colors hover:text-[#2563EB]"
             >
               GitHub
             </a>
@@ -148,7 +169,7 @@ export function DocsAndFooter() {
               href={SITE_CONFIG.docsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-white"
+              className="transition-colors hover:text-[#2563EB]"
             >
               Docs
             </a>
@@ -156,7 +177,7 @@ export function DocsAndFooter() {
               href={SITE_CONFIG.securityDocsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-white"
+              className="transition-colors hover:text-[#2563EB]"
             >
               Security
             </a>
@@ -164,7 +185,7 @@ export function DocsAndFooter() {
               href={SITE_CONFIG.enterpriseDocsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-white"
+              className="transition-colors hover:text-[#2563EB]"
             >
               Enterprise
             </a>
@@ -172,7 +193,7 @@ export function DocsAndFooter() {
         </div>
         <div
           aria-hidden="true"
-          className="mt-6 select-none whitespace-nowrap bg-gradient-to-b from-[#38BDF8]/15 to-transparent bg-clip-text text-center text-[15vw] font-extrabold leading-[0.82] tracking-tighter text-transparent"
+          className="mt-6 select-none whitespace-nowrap bg-gradient-to-b from-[#2563EB]/15 to-transparent bg-clip-text text-center text-[15vw] font-extrabold leading-[0.82] tracking-tighter text-transparent"
         >
           DocGrounded
         </div>

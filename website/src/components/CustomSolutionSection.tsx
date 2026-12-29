@@ -26,10 +26,58 @@ export function CustomSolutionSection() {
     integrations: "",
     additional: "",
   });
-  const [submittedNotice, setSubmittedNotice] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "sent" | "fallback">("idle");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsSubmitting(true);
+    setSubmitStatus("idle");
+
+    try {
+      const res = await fetch(SITE_CONFIG.formEndpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          _subject: `Custom Enterprise Solution Enquiry — ${form.company || "New Enquiry"}`,
+          _replyto: form.email,
+          _template: "table",
+          company: form.company,
+          contact_person: form.contactPerson,
+          business_email: form.email,
+          industry: form.industry || "Not specified",
+          documents_processed: form.documentsProcessed || "Not specified",
+          monthly_volume: form.monthlyVolume || "Not specified",
+          current_problem: form.problem,
+          required_integrations: form.integrations || "None specified",
+          additional_requirements: form.additional || "None",
+        }),
+      });
+
+      if (res.ok) {
+        setSubmitStatus("sent");
+        setForm({
+          company: "",
+          contactPerson: "",
+          email: "",
+          industry: "",
+          documentsProcessed: "",
+          monthlyVolume: "",
+          problem: "",
+          integrations: "",
+          additional: "",
+        });
+        return;
+      }
+    } catch {
+      // Fallback to mailto below if network/form endpoint fails
+    } finally {
+      setIsSubmitting(false);
+    }
+
     const subject = encodeURIComponent(
       `Custom Enterprise Solution Enquiry — ${form.company || "New Enquiry"}`,
     );
@@ -47,7 +95,7 @@ export function CustomSolutionSection() {
       ].join("\n\n"),
     );
     window.location.href = `mailto:${SITE_CONFIG.contactEmail}?subject=${subject}&body=${body}`;
-    setSubmittedNotice(true);
+    setSubmitStatus("fallback");
   };
 
   return (
@@ -56,7 +104,7 @@ export function CustomSolutionSection() {
       className="border-b py-20"
       style={{ backgroundColor: "var(--bg)", borderColor: "var(--line)" }}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1680px] px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Left: Messaging & Examples */}
           <div className="lg:col-span-5">
@@ -292,11 +340,19 @@ export function CustomSolutionSection() {
               <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
+                  disabled={isSubmitting}
+                  className="rounded-xl bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1D4ED8] disabled:opacity-60 cursor-pointer"
                 >
-                  Request a Custom Enterprise Solution
+                  {isSubmitting
+                    ? "Sending Enquiry..."
+                    : "Request a Custom Enterprise Solution"}
                 </button>
-                {submittedNotice && (
+                {submitStatus === "sent" && (
+                  <span className="text-xs font-semibold text-[#059669]">
+                    Enquiry sent! We&apos;ll get back to you shortly.
+                  </span>
+                )}
+                {submitStatus === "fallback" && (
                   <span className="text-xs font-medium text-[#059669]">
                     Opened email draft to {SITE_CONFIG.contactEmail}.
                   </span>

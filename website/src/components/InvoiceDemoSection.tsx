@@ -16,31 +16,49 @@ interface ScreenshotItem {
 
 const SCREENSHOTS: ScreenshotItem[] = [
   {
-    id: "documents",
-    label: "Documents Queue",
-    title: "Per-user Documents & Review Queue",
+    id: "dashboard",
+    label: "Dashboard Overview",
+    title: "Analytics, Latency & Routing Outcomes",
     caption:
-      "Actual Next.js UI showing classification, confidence scores, processing status, Re-read triggers, and Audit Extract actions.",
+      "Real-time workspace metrics, agent node latency breakdown, auto-passed routing outcomes, and recent extractions.",
+    src: `${BASE_PATH}/screenshots/dashboard-overview.jpg`,
+    alt: "DocGrounded Dashboard Overview showing KPIs, latency breakdown, and routing donut chart",
+  },
+  {
+    id: "documents",
+    label: "All Documents",
+    title: "Per-user Documents, Filters & Confidence Bars",
+    caption:
+      "Actual Next.js UI showing classification filter pills, confidence progress bars, status badges, Re-read triggers, and CSV export.",
     src: `${BASE_PATH}/screenshots/documents-table.jpg`,
     alt: "DocGrounded All Documents table showing Invoice and Resume rows with confidence scores and actions",
   },
   {
-    id: "invoice",
-    label: "Image Invoice Review",
-    title: "Split-View Image OCR & Supporting Chunks",
+    id: "upload",
+    label: "Upload & Pipeline",
+    title: "Batch Upload & 5-Step Extraction Pipeline",
     caption:
-      "Side-by-side JPEG invoice preview alongside extracted metadata fields and pgvector supporting chunk citations.",
-    src: `${BASE_PATH}/screenshots/invoice-review.jpg`,
-    alt: "DocGrounded split view displaying an invoice image alongside extracted metadata fields",
+      "Drag-and-drop PDF/image uploader paired with a live processing queue and 5-step LangGraph pipeline stepper.",
+    src: `${BASE_PATH}/screenshots/upload-pipeline.jpg`,
+    alt: "DocGrounded Upload workspace with processing queue and 5-step Extraction Pipeline",
   },
   {
     id: "pdf",
-    label: "PDF Audit View",
-    title: "PDF Preview & Human-in-the-Loop Audit",
+    label: "PDF Audit & Citations",
+    title: "Split-View PDF Viewer & Supporting Chunks",
     caption:
-      "Built-in authenticated PDF viewer paired with editable fields, auditing comments, and Reject / Save Changes / Approve controls.",
+      "Built-in authenticated PDF viewer alongside extracted metadata fields and pgvector supporting chunk citations.",
     src: `${BASE_PATH}/screenshots/pdf-audit.jpg`,
-    alt: "DocGrounded PDF audit view with commercial invoice preview and human review controls",
+    alt: "DocGrounded PDF audit view with resume preview and pgvector supporting chunks",
+  },
+  {
+    id: "profile",
+    label: "User Profile",
+    title: "User Profile & Personal Document Search",
+    caption:
+      "Editable profile photo and workspace details, personal extraction accuracy stats, and instant document search.",
+    src: `${BASE_PATH}/screenshots/user-profile.jpg`,
+    alt: "DocGrounded User Profile page with avatar upload, analytics, and personal document search",
   },
 ];
 
@@ -48,18 +66,17 @@ const DEMO_STEPS = [
   {
     id: "ocr",
     label: "1. OCR & Classify",
-    status: "Invoice",
-    text: `Brand Name\nINVOICE\nInvoice# 52148\nDate 01 / 02 / 2020\nSub Total: $220.00\nTax: 0.00%\nTotal: $220.00`,
+    status: "Resume",
+    text: `LEELANJAN S\nAI Engineer | Software Engineer | Python Backend Engineer\nleelanjans828@gmail.com\nSKILLS: LangGraph, FastAPI, Pydantic, Tesseract, PostgreSQL, Redis\nPROJECTS: AI Document Intelligence: RAG Pipeline`,
   },
   {
     id: "extract",
     label: "2. Extract & Citations",
-    status: "4 fields grounded",
+    status: "3 fields grounded",
     fields: [
-      { name: "invoice_number", value: '"52148"', quote: "Invoice# 52148", page: 1 },
-      { name: "invoice_date", value: '"01/02/2020"', quote: "Date 01 / 02 / 2020", page: 1 },
-      { name: "vendor_name", value: '"Brand Name"', quote: "Brand Name", page: 1 },
-      { name: "amount", value: "220.0", quote: "Total: $220.00", page: 1 },
+      { name: "candidate_name", value: '"LEELANJAN S"', quote: "LEELANJAN S", page: 1 },
+      { name: "email", value: '"leelanjans828@gmail.com"', quote: "leelanjans828@gmail.com", page: 1 },
+      { name: "skills", value: '"LangGraph, FastAPI, Pydantic, Tesseract, PostgreSQL, Redis"', quote: "Pydantic, Tesseract, PostgreSQL, Redis", page: 1 },
     ],
   },
   {
@@ -67,13 +84,12 @@ const DEMO_STEPS = [
     label: "3. Validate & Route",
     status: "completed · 1.0",
     json: {
-      document_type: "Invoice",
+      document_type: "Resume",
       status: "completed",
       extracted_data: {
-        invoice_number: "52148",
-        invoice_date: "01/02/2020",
-        vendor_name: "Brand Name",
-        amount: 220.0,
+        candidate_name: "LEELANJAN S",
+        email: "leelanjans828@gmail.com",
+        skills: "LangGraph, FastAPI, Pydantic, Tesseract, PostgreSQL, Redis",
       },
       validation_results: {
         is_valid: true,
@@ -99,8 +115,8 @@ export function InvoiceDemoSection() {
       className="border-b py-20"
       style={{ backgroundColor: "var(--bg-alt)", borderColor: "var(--line)" }}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
+      <div className="mx-auto max-w-[1680px] px-4 sm:px-6 lg:px-8">
+        <div className="max-w-5xl">
           <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
             Application Showcase
           </p>
@@ -154,8 +170,8 @@ export function InvoiceDemoSection() {
               src={currentShot.src}
               alt={currentShot.alt}
               width={1440}
-              height={900}
-              className="h-auto w-full object-cover"
+              height={810}
+              className="h-auto w-full object-contain"
             />
           </div>
           <p className="mt-3 text-sm text-slate-600">{currentShot.caption}</p>
@@ -172,13 +188,13 @@ export function InvoiceDemoSection() {
           >
             <div>
               <span className="rounded-md bg-[#10B981]/10 px-2.5 py-1 font-mono text-xs font-semibold text-[#10B981]">
-                Invoice Processing Walkthrough
+                Document Processing Walkthrough
               </span>
               <h3
                 className="mt-2 text-xl font-bold"
                 style={{ color: "var(--ink-strong)" }}
               >
-                Inspect how an invoice is grounded &amp; validated
+                Inspect how a document is grounded &amp; validated
               </h3>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -189,9 +205,18 @@ export function InvoiceDemoSection() {
                   onClick={() => setDemoTab(step.id as "ocr" | "extract" | "validate")}
                   className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-all ${
                     demoTab === step.id
-                      ? "border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                      ? "border-[#2563EB] bg-[#2563EB] text-white shadow-sm"
+                      : "hover:bg-[var(--blue-soft)]"
                   }`}
+                  style={
+                    demoTab === step.id
+                      ? undefined
+                      : {
+                          backgroundColor: "var(--bg-alt)",
+                          borderColor: "var(--line)",
+                          color: "var(--ink-soft)",
+                        }
+                  }
                 >
                   {step.label}
                 </button>
@@ -201,29 +226,49 @@ export function InvoiceDemoSection() {
 
           <div className="mt-6 grid items-start gap-8 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div
+                className="relative overflow-hidden rounded-xl border p-3"
+                style={{
+                  backgroundColor: "var(--bg-alt)",
+                  borderColor: "var(--line)",
+                }}
+              >
                 <Image
-                  src={`${BASE_PATH}/screenshots/sample-invoice.jpg`}
-                  alt="Sample invoice document showing Brand Name, Invoice# 52148, Date 01/02/2020, and Total $220.00"
-                  width={800}
+                  src={`${BASE_PATH}/screenshots/pdf-audit.jpg`}
+                  alt="Resume PDF audit view showing LEELANJAN S, email, and pgvector supporting chunks"
+                  width={1200}
                   height={800}
-                  className="mx-auto h-auto max-h-[380px] w-auto rounded-lg object-contain"
+                  className="mx-auto h-auto max-h-[380px] w-full rounded-lg object-contain"
+                />
+                <div
+                  aria-hidden="true"
+                  className="animate-scan-beam pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-transparent via-[#2563EB]/20 to-[#10B981]/25"
                 />
               </div>
             </div>
 
             <div className="lg:col-span-7">
               {demoTab === "ocr" && (
-                <div className="rounded-xl border border-slate-200 bg-[#0B132B] p-5 text-slate-100">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3 text-xs">
-                    <span className="font-mono text-[#38BDF8]">
+                <div
+                  className="rounded-xl border p-5"
+                  style={{
+                    backgroundColor: "var(--code-bg)",
+                    borderColor: "var(--line)",
+                    color: "var(--code-ink)",
+                  }}
+                >
+                  <div
+                    className="flex items-center justify-between border-b pb-3 text-xs"
+                    style={{ borderColor: "var(--line)" }}
+                  >
+                    <span className="font-mono font-semibold text-[#2563EB]">
                       OCR Output · pypdf / Tesseract
                     </span>
-                    <span className="rounded bg-[#10B981]/20 px-2 py-0.5 font-mono text-[#10B981]">
-                      classified: Invoice
+                    <span className="rounded bg-[#10B981]/15 px-2 py-0.5 font-mono font-semibold text-[#059669]">
+                      classified: Resume
                     </span>
                   </div>
-                  <pre className="mt-4 overflow-x-auto font-mono text-xs leading-relaxed text-slate-200">
+                  <pre className="mt-4 overflow-x-auto font-mono text-xs leading-relaxed">
                     {DEMO_STEPS[0].text}
                   </pre>
                 </div>
@@ -234,20 +279,30 @@ export function InvoiceDemoSection() {
                   {DEMO_STEPS[1].fields.map((f) => (
                     <div
                       key={f.name}
-                      className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4"
+                      className="rounded-xl border p-4 transition-colors"
+                      style={{
+                        backgroundColor: "var(--bg-alt)",
+                        borderColor: "var(--line)",
+                      }}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs font-bold text-[#0B132B]">
+                        <span
+                          className="font-mono text-xs font-bold"
+                          style={{ color: "var(--ink-strong)" }}
+                        >
                           {f.name}
                         </span>
-                        <span className="rounded-full bg-[#10B981]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#059669]">
+                        <span className="rounded-full bg-[#10B981]/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#059669]">
                           quote verified · page {f.page}
                         </span>
                       </div>
                       <p className="mt-1.5 font-mono text-sm font-semibold text-[#2563EB]">
                         {f.value}
                       </p>
-                      <p className="mt-1 font-mono text-xs text-slate-500">
+                      <p
+                        className="mt-1 font-mono text-xs"
+                        style={{ color: "var(--ink-soft)" }}
+                      >
                         Source quote: &quot;{f.quote}&quot;
                       </p>
                     </div>
@@ -256,16 +311,26 @@ export function InvoiceDemoSection() {
               )}
 
               {demoTab === "validate" && (
-                <div className="rounded-xl border border-slate-200 bg-[#0B132B] p-5 text-slate-100">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3 text-xs">
-                    <span className="font-mono text-[#38BDF8]">
+                <div
+                  className="rounded-xl border p-5"
+                  style={{
+                    backgroundColor: "var(--code-bg)",
+                    borderColor: "var(--line)",
+                    color: "var(--code-ink)",
+                  }}
+                >
+                  <div
+                    className="flex items-center justify-between border-b pb-3 text-xs"
+                    style={{ borderColor: "var(--line)" }}
+                  >
+                    <span className="font-mono font-semibold text-[#2563EB]">
                       Validated Output Payload
                     </span>
-                    <span className="rounded bg-[#10B981]/20 px-2 py-0.5 font-mono text-[#10B981]">
+                    <span className="rounded bg-[#10B981]/15 px-2 py-0.5 font-mono font-semibold text-[#059669]">
                       confidence_score: 1.0
                     </span>
                   </div>
-                  <pre className="mt-4 overflow-x-auto font-mono text-xs leading-relaxed text-emerald-200">
+                  <pre className="mt-4 overflow-x-auto font-mono text-xs leading-relaxed">
                     {JSON.stringify(DEMO_STEPS[2].json, null, 2)}
                   </pre>
                 </div>

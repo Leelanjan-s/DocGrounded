@@ -92,9 +92,9 @@ export function CommunityVsEnterprise() {
       className="border-b py-20"
       style={{ backgroundColor: "var(--bg)", borderColor: "var(--line)" }}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1680px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-3xl">
+          <div className="max-w-5xl">
             <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
               Three Product Editions
             </p>
@@ -126,15 +126,29 @@ export function CommunityVsEnterprise() {
         >
           <table className="w-full min-w-[760px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#0B132B]/10 bg-[#0B132B] text-white">
-                <th className="px-5 py-4 font-bold">Capability</th>
-                <th className="px-5 py-4 font-bold text-[#34D399]">
+              <tr
+                className="border-b"
+                style={{
+                  backgroundColor: "var(--bg-alt)",
+                  borderColor: "var(--line)",
+                }}
+              >
+                <th
+                  className="px-5 py-4 font-bold"
+                  style={{ color: "var(--ink-strong)" }}
+                >
+                  Capability
+                </th>
+                <th className="px-5 py-4 font-bold text-[#059669]">
                   Community (Free · {SITE_CONFIG.license})
                 </th>
-                <th className="px-5 py-4 font-bold text-[#38BDF8]">
+                <th className="px-5 py-4 font-bold text-[#2563EB]">
                   Business (Paid)
                 </th>
-                <th className="px-5 py-4 font-bold text-white">
+                <th
+                  className="px-5 py-4 font-bold"
+                  style={{ color: "var(--ink-strong)" }}
+                >
                   Enterprise (Customizable)
                 </th>
               </tr>

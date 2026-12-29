@@ -8,7 +8,7 @@ We do not publish fixed list prices for Enterprise deployments because requireme
 - Number of users and reviewers
 - Storage requirements
 - OCR and LLM processing requirements
-- Hosting infrastructure (Pace Wisdom Managed Cloud vs Customer-Controlled AWS / Private Cloud / On-Premises)
+- Hosting infrastructure (Managed Cloud vs Customer-Controlled AWS / Private Cloud / On-Premises)
 - Accounting / ERP integrations
 - Custom development scope
 - Support level and SLA

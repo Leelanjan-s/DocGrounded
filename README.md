@@ -53,7 +53,7 @@ See [docs/SKILL_TESTS.md](docs/SKILL_TESTS.md) for tested vs untested agents.
 
 ## Editions: Community vs Business vs Enterprise
 
-DocGrounded is available as a free, open-source **Community (Apache-2.0)** edition, with **Business** and customizable **Enterprise** offerings built by Pace Wisdom Solutions:
+DocGrounded is available as a free, open-source **Community (Apache-2.0)** edition, with **Business** and customizable **Enterprise** offerings:
 
 | Capability | Community (Free · Apache-2.0) | Business (Paid) | Enterprise (Customizable) |
 |---|---|---|---|

@@ -13,5 +13,5 @@
 
 ## Evaluation & Commercial Process
 1. **Discovery:** Share company name, contact person, business email, industry, document types, approximate monthly volume, current problem, required integrations, and hosting preference.
-2. **Feasibility Review:** Pace Wisdom Solutions evaluates technical feasibility, complexity, and business requirements.
+2. **Feasibility Review:** Technical feasibility, complexity, and business requirements are evaluated.
 3. **Separate Agreement:** Implementation timelines, custom development, hosting, and support are agreed upon separately. Submitting an enquiry does not create a development commitment or delivery date.

@@ -23,7 +23,10 @@ raw/
 !skills/doc-intelligence/requirements.txt
 !skills/doc-intelligence/tests/fixtures/*.txt
 !website/public/logo.png
+!website/public/screenshots/*.jpg
 !website/src/app/icon.png
+!frontend/public/logo.png
+!frontend/app/icon.png
 !frontend/package.json
 !backend/app/
 !frontend/app/

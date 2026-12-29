@@ -104,8 +104,8 @@ export function WorkflowPipeline() {
       className="border-b py-20"
       style={{ backgroundColor: "var(--bg)", borderColor: "var(--line)" }}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
+      <div className="mx-auto max-w-[1680px] px-4 sm:px-6 lg:px-8">
+        <div className="max-w-5xl">
           <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
             End-to-End Pipeline
           </p>

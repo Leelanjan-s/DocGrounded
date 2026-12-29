@@ -55,7 +55,7 @@ export default function DocsPage() {
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: "var(--bg)", color: "var(--ink)" }}>
       <Navbar />
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-10 px-4 py-10 sm:px-6 lg:flex-row lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1680px] flex-1 flex-col gap-10 px-4 py-10 sm:px-6 lg:flex-row lg:px-8">
         {/* Left Sidebar */}
         <aside className="w-full shrink-0 lg:w-64">
           <div className="lg:sticky lg:top-24">

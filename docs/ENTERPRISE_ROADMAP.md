@@ -11,4 +11,4 @@ Enterprise capabilities are delivered incrementally in phases. **No fixed delive
 7. **Phase 7 — APIs, webhooks and integrations:** Webhooks with retries, Python SDK, Excel export, Tally, Zoho Books, QuickBooks, Xero, ERP framework.
 8. **Phase 8 — Enterprise search and analytics:** Organisation-wide search, supplier/date filters, cross-document Q&A, invoice & cost analytics.
 9. **Phase 9 — Security and governance:** SSO (SAML/OIDC), advanced RBAC, organisation isolation, retention policies, KMS encryption, audit reporting UI.
-10. **Phase 10 — Enterprise hosting and administration:** Pace Wisdom managed cloud, customer-controlled AWS VPC/on-prem deployment, backups, DR, monitoring.
+10. **Phase 10 — Enterprise hosting and administration:** Managed cloud, customer-controlled AWS VPC/on-prem deployment, backups, DR, monitoring.
