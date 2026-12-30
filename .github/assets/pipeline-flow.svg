@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-label="How DocGrounded works: 5 stages from Upload and OCR to Human Review">
+  <defs>
+    <linearGradient id="flowBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070D1D" />
+      <stop offset="100%" stop-color="#0E1A36" />
+    </linearGradient>
+    <linearGradient id="trackGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+    <style>
+      .dash { stroke-dasharray: 8 8; animation: dashMove 1.4s linear infinite; }
+      .glow1 { animation: nodePulse 5s 0s ease-in-out infinite; }
+      .glow2 { animation: nodePulse 5s 1s ease-in-out infinite; }
+      .glow3 { animation: nodePulse 5s 2s ease-in-out infinite; }
+      .glow4 { animation: nodePulse 5s 3s ease-in-out infinite; }
+      .glow5 { animation: nodePulse 5s 4s ease-in-out infinite; }
+      @keyframes dashMove { to { stroke-dashoffset: -32; } }
+      @keyframes nodePulse {
+        0%, 100% { transform: scale(1); opacity: 0.85; }
+        20% { transform: scale(1.08); opacity: 1; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="260" rx="20" fill="url(#flowBg)" />
+  <rect x="1" y="1" width="1198" height="258" rx="19" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1.5" />
+
+  <!-- Connecting Pipeline Line -->
+  <line x1="150" y1="92" x2="1050" y2="92" stroke="rgba(255,255,255,0.14)" stroke-width="3" />
+  <line x1="150" y1="92" x2="1050" y2="92" stroke="url(#trackGrad)" stroke-width="3" class="dash" />
+
+  <!-- Traveling Data Packet -->
+  <circle cy="92" r="5.5" fill="#FFFFFF">
+    <animate attributeName="cx" values="150;1050;150" dur="6s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- Stage 1 -->
+  <g transform="translate(150, 92)">
+    <g class="glow1">
+      <circle r="34" fill="rgba(56,189,248,0.16)" stroke="#38BDF8" stroke-width="2" />
+      <text y="7" text-anchor="middle" font-size="24">📄</text>
+    </g>
+    <text y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">1. Ingest &amp; OCR</text>
+    <text y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" fill="#94A3B8">PDF, AcroForm &amp; scanned</text>
+    <text y="101" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" fill="#94A3B8">images via Tesseract</text>
+  </g>
+
+  <!-- Stage 2 -->
+  <g transform="translate(375, 92)">
+    <g class="glow2">
+      <circle r="34" fill="rgba(37,99,235,0.20)" stroke="#60A5FA" stroke-width="2" />
+      <text y="7" text-anchor="middle" font-size="24">🧠</text>
+    </g>
+    <text y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">2. Chunk &amp; Embed</text>
+    <text y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" fill="#94A3B8">384-dim vectors stored in</text>
+    <text y="101" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" fill="#94A3B8">PostgreSQL pgvector</text>
+  </g>
+
+  <!-- Stage 3 -->
+  <g transform="translate(600, 92)">
+    <g class="glow3">
+      <circle r="34" fill="rgba(16,185,129,0.18)" stroke="#34D399" stroke-width="2" />
+      <text y="7" text-anchor="middle" font-size="24">🔎</text>
+    </g>
+    <text y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">3. Extract &amp; Ground</text>
+    <text y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" fill="#94A3B8">Structured fields with</text>
+    <text y="101" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" fill="#94A3B8">verbatim source quotes</text>
+  </g>
+
+  <!-- Stage 4 -->
+  <g transform="translate(825, 92)">
+    <g class="glow4">
+      <circle r="34" fill="rgba(16,185,129,0.22)" stroke="#10B981" stroke-width="2" />
+      <text y="7" text-anchor="middle" font-size="24">✅</text>
+    </g>
+    <text y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">4. Validate &amp; Score</text>
+    <text y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" fill="#94A3B8">Deterministic math, PII</text>
+    <text y="101" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" fill="#94A3B8">masking &amp; confidence</text>
+  </g>
+
+  <!-- Stage 5 -->
+  <g transform="translate(1050, 92)">
+    <g class="glow5">
+      <circle r="34" fill="rgba(245,158,11,0.18)" stroke="#FBBF24" stroke-width="2" />
+      <text y="7" text-anchor="middle" font-size="24">⚖️</text>
+    </g>
+    <text y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">5. Human Review</text>
+    <text y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" fill="#94A3B8">Split-view audit queue</text>
+    <text y="101" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" fill="#94A3B8">&amp; JSON/CSV export</text>
+  </g>
+</svg>

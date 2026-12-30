@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="DocGrounded — Open-Source AI Document Intelligence Platform">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070D1D" />
+      <stop offset="55%" stop-color="#0B132B" />
+      <stop offset="100%" stop-color="#0F1F3D" />
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="52%" stop-color="#60A5FA" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+    <linearGradient id="scanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0" />
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(56,189,248,0.08)" stroke-width="1" />
+    </pattern>
+    <style>
+      .scan { animation: scanMove 4s ease-in-out infinite; }
+      .pulse { animation: pulseDot 2.4s ease-in-out infinite; }
+      .float1 { animation: floatP 6s ease-in-out infinite; }
+      .float2 { animation: floatP 7.5s 1s ease-in-out infinite; }
+      .step1 { animation: cycle1 12s infinite; }
+      .step2 { animation: cycle2 12s infinite; }
+      .step3 { animation: cycle3 12s infinite; }
+      .step4 { animation: cycle4 12s infinite; }
+      @keyframes scanMove {
+        0%, 100% { transform: translateX(-140px); opacity: 0.25; }
+        50% { transform: translateX(140px); opacity: 1; }
+      }
+      @keyframes pulseDot {
+        0%, 100% { opacity: 0.5; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.25); }
+      }
+      @keyframes floatP {
+        0%, 100% { transform: translateY(0px); opacity: 0.35; }
+        50% { transform: translateY(-10px); opacity: 0.85; }
+      }
+      @keyframes cycle1 { 0%,22%{opacity:1} 25%,100%{opacity:0} }
+      @keyframes cycle2 { 0%,22%{opacity:0} 25%,47%{opacity:1} 50%,100%{opacity:0} }
+      @keyframes cycle3 { 0%,47%{opacity:0} 50%,72%{opacity:1} 75%,100%{opacity:0} }
+      @keyframes cycle4 { 0%,72%{opacity:0} 75%,97%{opacity:1} 100%{opacity:0} }
+    </style>
+  </defs>
+
+  <!-- Card Backdrop -->
+  <rect width="1200" height="360" rx="22" fill="url(#bgGrad)" />
+  <rect width="1200" height="360" rx="22" fill="url(#grid)" />
+  <rect x="1" y="1" width="1198" height="358" rx="21" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+
+  <!-- Ambient Glows & Particles -->
+  <circle cx="240" cy="70" r="180" fill="rgba(37,99,235,0.14)" />
+  <circle cx="960" cy="290" r="190" fill="rgba(16,185,129,0.11)" />
+  <circle cx="130" cy="270" r="2.5" fill="#60A5FA" class="float1" />
+  <circle cx="1060" cy="85" r="3" fill="#34D399" class="float2" />
+  <circle cx="980" cy="210" r="2" fill="#38BDF8" class="float1" />
+  <circle cx="210" cy="110" r="2" fill="#34D399" class="float2" />
+
+  <!-- Document Icon Badge -->
+  <g transform="translate(275, 74)">
+    <rect x="0" y="0" width="96" height="96" rx="22" fill="#FFFFFF" />
+    <rect x="20" y="16" width="56" height="64" rx="8" fill="none" stroke="#2563EB" stroke-width="3.2" />
+    <path d="M 30 34 H 66 M 30 46 H 66 M 30 58 H 50" stroke="#2563EB" stroke-width="3.2" stroke-linecap="round" />
+    <circle cx="64" cy="64" r="13" fill="#10B981" />
+    <path d="M 58 64 L 62.5 68.5 L 70 60" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- Title -->
+  <text x="400" y="144" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="76" font-weight="800" letter-spacing="-2" fill="url(#titleGrad)">
+    DocGrounded
+  </text>
+
+  <!-- Animated OCR Scan Line Under Title -->
+  <rect x="402" y="160" width="490" height="4" rx="2" fill="rgba(255,255,255,0.10)" />
+  <rect x="520" y="160" width="220" height="4" rx="2" fill="url(#scanGrad)" class="scan" />
+
+  <!-- Subtitle -->
+  <text x="600" y="206" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="600" fill="#E2E8F0">
+    Open-Source AI Document Intelligence &amp; Grounded Extraction Platform
+  </text>
+
+  <!-- Rotating Pipeline Status Prompt -->
+  <g transform="translate(600, 242)" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="600">
+    <text class="step1" fill="#38BDF8">&gt; 01. OCR &amp; Classify  (pypdf · AcroForm · Tesseract)</text>
+    <text class="step2" fill="#60A5FA">&gt; 02. Chunk &amp; Retrieve  (PostgreSQL pgvector · 384-dim)</text>
+    <text class="step3" fill="#34D399">&gt; 03. Source-Quote Grounding  (Verified Citations)</text>
+    <text class="step4" fill="#A7F3D0">&gt; 04. Confidence Routing  (Auto-Complete or Review Queue)</text>
+  </g>
+
+  <!-- Bottom Capability Pills -->
+  <g transform="translate(600, 286)" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">
+    <g transform="translate(-255, 0)">
+      <rect x="0" y="0" width="160" height="32" rx="16" fill="rgba(37,99,235,0.16)" stroke="rgba(96,165,250,0.45)" />
+      <text x="80" y="21" text-anchor="middle" fill="#BFDBFE">FastAPI + LangGraph</text>
+    </g>
+    <g transform="translate(-80, 0)">
+      <rect x="0" y="0" width="160" height="32" rx="16" fill="rgba(16,185,129,0.16)" stroke="rgba(52,211,153,0.45)" />
+      <text x="80" y="21" text-anchor="middle" fill="#A7F3D0">pgvector + Tesseract</text>
+    </g>
+    <g transform="translate(95, 0)">
+      <rect x="0" y="0" width="160" height="32" rx="16" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.28)" />
+      <text x="80" y="21" text-anchor="middle" fill="#E2E8F0">Self-Hosted &amp; Skill CLI</text>
+    </g>
+  </g>
+</svg>

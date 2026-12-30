@@ -1,5 +1,23 @@
 <p align="center">
-  <img src="website/public/logo.png" alt="DocGrounded logo" width="140" />
+  <img src=".github/assets/hero-banner.svg" alt="DocGrounded — Open-Source AI Document Intelligence Platform" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/Leelanjan-s/DocGrounded/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Leelanjan-s/DocGrounded/ci.yml?branch=main&label=CI&style=flat-square" alt="CI status" /></a>
+  <a href="https://github.com/Leelanjan-s/DocGrounded/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square" alt="Apache-2.0 License" /></a>
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12" />
+  <img src="https://img.shields.io/badge/FastAPI-0.115-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/PostgreSQL-pgvector-336791?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL pgvector" />
+  <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+</p>
+
+<p align="center">
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#editions-community-vs-business-vs-enterprise">Editions</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="https://leelanjan-s.github.io/DocGrounded/">Website</a>
 </p>
 
 # DocGrounded: open-source invoice OCR and PDF to JSON
@@ -7,6 +25,55 @@
 DocGrounded (**AI Document Intelligence**) is a self-hosted document extraction platform and Agent Skill for open-source invoice OCR and PDF-to-JSON conversion. It processes invoices, receipts, purchase orders, contracts, and resumes with source quote verification, deterministic confidence scoring, Aadhaar/PAN masking, and human-in-the-loop review.
 
 > **Website:** https://leelanjan-s.github.io/DocGrounded/
+
+## How it works
+
+<p align="center">
+  <img src=".github/assets/pipeline-flow.svg" alt="How DocGrounded works: Ingest & OCR, Chunk & Embed, Extract & Ground, Validate & Score, Human Review" width="100%" />
+</p>
+
+## Screenshots
+
+### Web App
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="website/public/screenshots/dashboard-overview.jpg" alt="Dashboard Overview" width="100%" />
+      <br />
+      <b>Dashboard Overview</b>
+    </td>
+    <td align="center" width="50%">
+      <img src="website/public/screenshots/documents-table.jpg" alt="All Documents and Filters" width="100%" />
+      <br />
+      <b>All Documents &amp; Filters</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="website/public/screenshots/upload-pipeline.jpg" alt="Upload and Extraction Pipeline" width="100%" />
+      <br />
+      <b>Upload &amp; 5-Step Pipeline</b>
+    </td>
+    <td align="center" width="50%">
+      <img src="website/public/screenshots/invoice-audit.jpg" alt="Commercial Invoice Audit" width="100%" />
+      <br />
+      <b>Invoice Audit &amp; Citations</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="website/public/screenshots/pdf-audit.jpg" alt="Resume Audit and Citations" width="100%" />
+      <br />
+      <b>Resume Audit &amp; Citations</b>
+    </td>
+    <td align="center" width="50%">
+      <img src="website/public/screenshots/user-profile.jpg" alt="User Profile and Document Search" width="100%" />
+      <br />
+      <b>User Profile &amp; Search</b>
+    </td>
+  </tr>
+</table>
 
 ## Quickstart
 
