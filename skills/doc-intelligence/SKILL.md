@@ -1,5 +1,5 @@
 ---
-name: doc-intelligence
+name: docgrounded-doc-intelligence
 description: Extract structured data from invoices, receipts, purchase orders, contracts and resumes (PDF or image), with source quotes, validation and a confidence score. Use when the user asks to read, extract, check or convert such a document to JSON.
 license: Apache-2.0
 compatibility: Requires Python 3.11+ and Tesseract OCR

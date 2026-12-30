@@ -1,6 +1,9 @@
 # Local audit report (contains unfixed findings; never commit)
 docs/AUDIT.md
 
+# Private commercial Pro Skill Pack (for Agensi.io; never push to public Apache-2.0 repo)
+pro-skill-pack/
+
 # Environment variables (Crucial for API keys and database credentials)
 .env
 .env.local

@@ -12,6 +12,8 @@ LICENSE_SRC = ROOT / "LICENSE"
 DIST_DIR = ROOT / "dist"
 OUT_DIR = DIST_DIR / "doc-intelligence"
 ZIP_PATH = DIST_DIR / "doc-intelligence.zip"
+AGENSI_ZIP_PATH = DIST_DIR / "docgrounded-doc-intelligence.zip"
+AGENSI_ROOT = "docgrounded-doc-intelligence"
 
 
 def build() -> None:
@@ -34,13 +36,23 @@ def build() -> None:
 
     if ZIP_PATH.exists():
         ZIP_PATH.unlink()
+    if AGENSI_ZIP_PATH.exists():
+        AGENSI_ZIP_PATH.unlink()
+
     with zipfile.ZipFile(ZIP_PATH, "w", zipfile.ZIP_DEFLATED) as zf:
         for file_path in sorted(OUT_DIR.rglob("*")):
             if file_path.is_file():
                 zf.write(file_path, file_path.relative_to(DIST_DIR))
 
+    with zipfile.ZipFile(AGENSI_ZIP_PATH, "w", zipfile.ZIP_DEFLATED) as zf:
+        for file_path in sorted(OUT_DIR.rglob("*")):
+            if file_path.is_file():
+                rel = file_path.relative_to(OUT_DIR)
+                zf.write(file_path, Path(AGENSI_ROOT) / rel)
+
     print(f"Built skill folder: {OUT_DIR}")
     print(f"Built skill zip:    {ZIP_PATH}")
+    print(f"Built Agensi zip:   {AGENSI_ZIP_PATH}")
 
 
 if __name__ == "__main__":
