@@ -17,30 +17,32 @@ const TOUR_TABS = [
   {
     id: "dashboard",
     label: "Dashboard",
-    url: "localhost:3000/#dashboard",
     src: `${BASE_PATH}/screenshots/dashboard-overview.jpg`,
     alt: "DocGrounded Dashboard Overview with agent latency breakdown, routing outcomes, and recent extractions",
   },
   {
     id: "docs",
     label: "Documents",
-    url: "localhost:3000/#documents",
     src: `${BASE_PATH}/screenshots/documents-table.jpg`,
     alt: "DocGrounded All Documents table with classification filters, confidence bars, and Re-read actions",
   },
   {
     id: "upload",
     label: "Upload",
-    url: "localhost:3000/#upload",
     src: `${BASE_PATH}/screenshots/upload-pipeline.jpg`,
     alt: "DocGrounded Upload Documents drag-and-drop workspace with 5-step Extraction Pipeline",
   },
   {
+    id: "invoice",
+    label: "Invoice Audit",
+    src: `${BASE_PATH}/screenshots/invoice-audit.jpg`,
+    alt: "DocGrounded Commercial Invoice audit view showing Invoice Number F1000876/23, Date 14/08/2023, and pgvector supporting chunks",
+  },
+  {
     id: "pdf",
-    label: "PDF Audit",
-    url: "localhost:3000/#documents",
+    label: "Resume Audit",
     src: `${BASE_PATH}/screenshots/pdf-audit.jpg`,
-    alt: "Built-in PDF viewer alongside extracted metadata fields and pgvector supporting chunks",
+    alt: "DocGrounded Resume PDF audit view showing extracted fields and pgvector supporting chunks",
   },
 ] as const;
 
@@ -214,9 +216,6 @@ export function HeroSection() {
                       <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
                       <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
                       <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                      <span className="ml-2 hidden rounded bg-white px-2.5 py-1 font-mono text-[11px] text-slate-500 sm:inline">
-                        {TOUR_TABS[tourIdx].url}
-                      </span>
                     </div>
 
                     <div
@@ -279,30 +278,6 @@ export function HeroSection() {
                   </div>
                 </div>
 
-                {/* Floating verification chip */}
-                <div
-                  className="animate-float-slow absolute -bottom-4 right-4 hidden items-center gap-2.5 rounded-2xl border px-4 py-2.5 shadow-xl sm:flex"
-                  style={{
-                    backgroundColor: "var(--surface)",
-                    borderColor: "var(--line)",
-                    transform: `translate(${pointer.px * 16}px, ${pointer.py * 12}px)`,
-                  }}
-                >
-                  <span className="rounded-lg bg-[#10B981] px-2 py-1 font-mono text-xs font-bold text-white">
-                    1.0
-                  </span>
-                  <div className="text-xs leading-tight">
-                    <p
-                      className="font-bold"
-                      style={{ color: "var(--ink-strong)" }}
-                    >
-                      Quote Verified
-                    </p>
-                    <p style={{ color: "var(--ink-soft)" }}>
-                      Total: $220.00 · page 1
-                    </p>
-                  </div>
-                </div>
               </div>
             </div>
           </div>

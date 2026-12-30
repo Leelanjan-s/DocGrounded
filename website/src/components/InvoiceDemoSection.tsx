@@ -43,11 +43,20 @@ const SCREENSHOTS: ScreenshotItem[] = [
     alt: "DocGrounded Upload workspace with processing queue and 5-step Extraction Pipeline",
   },
   {
-    id: "pdf",
-    label: "PDF Audit & Citations",
-    title: "Split-View PDF Viewer & Supporting Chunks",
+    id: "invoice",
+    label: "Invoice Audit",
+    title: "Commercial Invoice Extraction & Supporting Chunks",
     caption:
-      "Built-in authenticated PDF viewer alongside extracted metadata fields and pgvector supporting chunk citations.",
+      "Built-in PDF viewer alongside extracted Invoice Number (F1000876/23), Invoice Date (14/08/2023), and pgvector chunk citations.",
+    src: `${BASE_PATH}/screenshots/invoice-audit.jpg`,
+    alt: "DocGrounded Commercial Invoice audit view with Invoice Number F1000876/23 and pgvector supporting chunks",
+  },
+  {
+    id: "pdf",
+    label: "Resume Audit",
+    title: "Resume PDF Preview & Supporting Chunks",
+    caption:
+      "Built-in authenticated PDF viewer alongside extracted candidate metadata fields and pgvector supporting chunk citations.",
     src: `${BASE_PATH}/screenshots/pdf-audit.jpg`,
     alt: "DocGrounded PDF audit view with resume preview and pgvector supporting chunks",
   },
@@ -62,27 +71,46 @@ const SCREENSHOTS: ScreenshotItem[] = [
   },
 ];
 
-const DEMO_STEPS = [
-  {
-    id: "ocr",
-    label: "1. OCR & Classify",
-    status: "Resume",
-    text: `LEELANJAN S\nAI Engineer | Software Engineer | Python Backend Engineer\nleelanjans828@gmail.com\nSKILLS: LangGraph, FastAPI, Pydantic, Tesseract, PostgreSQL, Redis\nPROJECTS: AI Document Intelligence: RAG Pipeline`,
+const WALKTHROUGH_DOCS = {
+  invoice: {
+    label: "Commercial Invoice",
+    docType: "Invoice",
+    src: `${BASE_PATH}/screenshots/invoice-audit.jpg`,
+    alt: "Commercial Invoice audit view showing Invoice Number F1000876/23 and Date 14/08/2023",
+    ocrText: `COMMERCIAL INVOICE\nCOMPANY NAME — International Sales Operations\nDATE: 14/08/2023\nINVOICE NUMBER: F1000876/23\nFORWARDING AGENT: DHL · TRACKING NUMBER: 5588880000998700\nORDER ID: X001525`,
+    fields: [
+      { name: "invoice_number", value: '"F1000876/23"', quote: "INVOICE NUMBER F1000876/23", page: 1 },
+      { name: "invoice_date", value: '"14/08/2023"', quote: "DATE 14/08/2023", page: 1 },
+      { name: "vendor_name", value: '"COMPANY NAME"', quote: "COMPANY NAME", page: 1 },
+    ],
+    json: {
+      document_type: "Invoice",
+      status: "completed",
+      extracted_data: {
+        invoice_number: "F1000876/23",
+        invoice_date: "14/08/2023",
+        vendor_name: "COMPANY NAME",
+      },
+      validation_results: {
+        is_valid: true,
+        missing_fields: [],
+        type_errors: [],
+        quote_errors: [],
+      },
+      confidence_score: 1.0,
+    },
   },
-  {
-    id: "extract",
-    label: "2. Extract & Citations",
-    status: "3 fields grounded",
+  resume: {
+    label: "Resume",
+    docType: "Resume",
+    src: `${BASE_PATH}/screenshots/pdf-audit.jpg`,
+    alt: "Resume PDF audit view showing LEELANJAN S, email, and pgvector supporting chunks",
+    ocrText: `LEELANJAN S\nAI Engineer | Software Engineer | Python Backend Engineer\nleelanjans828@gmail.com\nSKILLS: LangGraph, FastAPI, Pydantic, Tesseract, PostgreSQL, Redis\nPROJECTS: AI Document Intelligence: RAG Pipeline`,
     fields: [
       { name: "candidate_name", value: '"LEELANJAN S"', quote: "LEELANJAN S", page: 1 },
       { name: "email", value: '"leelanjans828@gmail.com"', quote: "leelanjans828@gmail.com", page: 1 },
       { name: "skills", value: '"LangGraph, FastAPI, Pydantic, Tesseract, PostgreSQL, Redis"', quote: "Pydantic, Tesseract, PostgreSQL, Redis", page: 1 },
     ],
-  },
-  {
-    id: "validate",
-    label: "3. Validate & Route",
-    status: "completed · 1.0",
     json: {
       document_type: "Resume",
       status: "completed",
@@ -100,11 +128,20 @@ const DEMO_STEPS = [
       confidence_score: 1.0,
     },
   },
+} as const;
+
+const DEMO_STEPS = [
+  { id: "ocr", label: "1. OCR & Classify" },
+  { id: "extract", label: "2. Extract & Citations" },
+  { id: "validate", label: "3. Validate & Route" },
 ] as const;
 
 export function InvoiceDemoSection() {
-  const [activeShot, setActiveShot] = useState<string>("documents");
+  const [activeShot, setActiveShot] = useState<string>("dashboard");
+  const [walkthroughDoc, setWalkthroughDoc] = useState<"invoice" | "resume">("resume");
   const [demoTab, setDemoTab] = useState<"ocr" | "extract" | "validate">("extract");
+
+  const currentDoc = WALKTHROUGH_DOCS[walkthroughDoc];
 
   const currentShot =
     SCREENSHOTS.find((s) => s.id === activeShot) ?? SCREENSHOTS[0];
@@ -197,7 +234,27 @@ export function InvoiceDemoSection() {
                 Inspect how a document is grounded &amp; validated
               </h3>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                className="mr-2 flex rounded-lg border p-0.5"
+                style={{ backgroundColor: "var(--bg-alt)", borderColor: "var(--line)" }}
+              >
+                {(["resume", "invoice"] as const).map((docKey) => (
+                  <button
+                    key={docKey}
+                    type="button"
+                    onClick={() => setWalkthroughDoc(docKey)}
+                    className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                      walkthroughDoc === docKey
+                        ? "bg-[#10B981] text-white shadow-2xs"
+                        : "hover:opacity-80"
+                    }`}
+                    style={walkthroughDoc === docKey ? undefined : { color: "var(--ink-soft)" }}
+                  >
+                    {WALKTHROUGH_DOCS[docKey].label}
+                  </button>
+                ))}
+              </div>
               {DEMO_STEPS.map((step) => (
                 <button
                   key={step.id}
@@ -234,8 +291,8 @@ export function InvoiceDemoSection() {
                 }}
               >
                 <Image
-                  src={`${BASE_PATH}/screenshots/pdf-audit.jpg`}
-                  alt="Resume PDF audit view showing LEELANJAN S, email, and pgvector supporting chunks"
+                  src={currentDoc.src}
+                  alt={currentDoc.alt}
                   width={1200}
                   height={800}
                   className="mx-auto h-auto max-h-[380px] w-full rounded-lg object-contain"
@@ -265,18 +322,18 @@ export function InvoiceDemoSection() {
                       OCR Output · pypdf / Tesseract
                     </span>
                     <span className="rounded bg-[#10B981]/15 px-2 py-0.5 font-mono font-semibold text-[#059669]">
-                      classified: Resume
+                      classified: {currentDoc.docType}
                     </span>
                   </div>
                   <pre className="mt-4 overflow-x-auto font-mono text-xs leading-relaxed">
-                    {DEMO_STEPS[0].text}
+                    {currentDoc.ocrText}
                   </pre>
                 </div>
               )}
 
               {demoTab === "extract" && (
                 <div className="space-y-3">
-                  {DEMO_STEPS[1].fields.map((f) => (
+                  {currentDoc.fields.map((f) => (
                     <div
                       key={f.name}
                       className="rounded-xl border p-4 transition-colors"
@@ -331,7 +388,7 @@ export function InvoiceDemoSection() {
                     </span>
                   </div>
                   <pre className="mt-4 overflow-x-auto font-mono text-xs leading-relaxed">
-                    {JSON.stringify(DEMO_STEPS[2].json, null, 2)}
+                    {JSON.stringify(currentDoc.json, null, 2)}
                   </pre>
                 </div>
               )}
